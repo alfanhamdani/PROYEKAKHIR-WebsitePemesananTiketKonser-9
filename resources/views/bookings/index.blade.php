@@ -14,11 +14,12 @@
             </h1>
             <p class="text-xs sm:text-sm text-slate-400">
                 {{ $isStaff
-                    ? 'Seluruh transaksi pembelian tiket konser dari pengguna berdasarkan kategori Reguler, VIP, dan VVIP.'
-                    : 'Daftar pesanan tiket konser berdasarkan kategori Reguler, VIP, dan VVIP.' }}
+        ? 'Seluruh transaksi pembelian tiket konser dari pengguna berdasarkan kategori Reguler, VIP, dan VVIP.'
+        : 'Daftar pesanan tiket konser berdasarkan kategori Reguler, VIP, dan VVIP.' }}
             </p>
         </div>
-        <a href="{{ route('concerts.index') }}" class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition">
+        <a href="{{ route('concerts.index') }}"
+            class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition">
             + Pesan Tiket Lagi
         </a>
     </div>
@@ -50,22 +51,30 @@
                         @endif
                         <td class="px-4 py-3.5 font-semibold text-white">{{ $booking->concert?->title ?? '-' }}</td>
                         <td class="px-4 py-3.5">
-                            <span class="rounded-lg bg-blue-500/15 border border-blue-400/30 px-2.5 py-1 text-xs font-semibold text-blue-200">
+                            <span
+                                class="rounded-lg bg-blue-500/15 border border-blue-400/30 px-2.5 py-1 text-xs font-semibold text-blue-200">
                                 {{ $booking->ticketCategory?->name ?? '-' }}
                             </span>
                         </td>
                         <td class="px-4 py-3.5 text-slate-200">{{ $booking->quantity }} tiket</td>
-                        <td class="px-4 py-3.5 font-semibold text-emerald-400">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</td>
-                        <td class="px-4 py-3.5">
-                           <a href="{{ route('bookings.download', $booking) }}"
-   class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-white transition">
-    <i class="fa-solid fa-qrcode"></i> Download E-Ticket
-</a>
+                        <td class="px-4 py-3.5 font-semibold text-emerald-400">Rp
+                            {{ number_format($booking->total_price, 0, ',', '.') }}
+                        </td>
+                        <td class="px-4 py-3.5 flex items-center gap-2">
+                            <a href="{{ route('bookings.payment', $booking) }}"
+                                class="rounded-xl border border-blue-700/80 hover:bg-navy-800 px-3 py-2 text-xs font-semibold text-blue-300 transition">
+                                QRIS
+                            </a>
+                            <a href="{{ route('bookings.download', $booking) }}"
+                                class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-white transition">
+                                <i class="fa-solid fa-qrcode"></i> Download E-Ticket
+                            </a>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $isStaff ? 7 : 6 }}" class="px-4 py-8 text-center text-slate-400">Belum ada pemesanan tiket.</td>
+                        <td colspan="{{ $isStaff ? 7 : 6 }}" class="px-4 py-8 text-center text-slate-400">Belum ada pemesanan
+                            tiket.</td>
                     </tr>
                 @endforelse
             </tbody>

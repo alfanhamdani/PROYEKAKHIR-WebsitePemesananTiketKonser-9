@@ -44,43 +44,4 @@
             </div>
         @endforelse
     </div>
-
-    <section class="rounded-2xl border border-blue-800/60 bg-navy-900/90 p-6 shadow-xl">
-        <h2 class="text-lg font-bold text-white mb-4">Tiket Saya &amp; E-Ticket QR Code</h2>
-        <div class="space-y-3">
-            @forelse ($bookings as $booking)
-                <div
-                    class="rounded-xl border border-blue-900/70 bg-navy-950/80 p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        @if ($booking->concert)
-                            <img src="{{ $booking->concert->photoUrl() }}" alt="{{ $booking->concert->title }}"
-                                class="w-12 h-12 rounded-lg object-cover object-top border border-blue-800/70 shrink-0">
-                        @endif
-                        <div>
-                            <div class="text-sm font-bold text-white">{{ $booking->concert->title ?? '-' }}</div>
-                            <div class="text-xs text-slate-400">
-                                Kategori: <span
-                                    class="text-blue-300 font-semibold">{{ $booking->ticketCategory->name ?? '-' }}</span>
-                                • Jumlah: <span class="text-white font-semibold">{{ $booking->quantity ?? 1 }}</span>
-                                • Status: <span
-                                    class="uppercase font-semibold text-emerald-300">{{ $booking->status ?? 'pending' }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <a href="{{ route('bookings.payment', $booking) }}"
-                            class="rounded-xl border border-blue-700/80 hover:bg-navy-800 px-3 py-2 text-xs font-semibold text-blue-300 transition">
-                            QRIS
-                        </a>
-                        <a href="{{ route('bookings.download', $booking) }}"
-                            class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-white transition">
-                            <i class="fa-solid fa-qrcode"></i> Download E-Ticket
-                        </a>
-                    </div>
-                </div>
-            @empty
-                <div class="text-xs text-slate-400 py-4 text-center">Belum ada pesanan tiket.</div>
-            @endforelse
-        </div>
-    </section>
 @endsection

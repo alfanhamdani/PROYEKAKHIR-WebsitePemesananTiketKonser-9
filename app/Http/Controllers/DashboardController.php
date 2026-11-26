@@ -40,7 +40,11 @@ class DashboardController extends Controller
 
     public function event(): View
     {
-        $concerts = Concert::with('ticketCategories')->latest()->get();
+        // Ambil konser yang HANYA dibuat oleh user/EO yang sedang login
+        $concerts = Concert::with('ticketCategories')
+            ->where('user_id', auth()->id()) // <--- Tambahkan filter ini
+            ->latest()
+            ->get();
 
         return view('dashboards.event', compact('concerts'));
     }

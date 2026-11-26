@@ -7,6 +7,26 @@ use Illuminate\Support\Str;
 
 class Booking extends Model
 {
+    // Tambahkan properti $fillable di sini agar mass assignment diizinkan
+    protected $fillable = [
+        'booking_code',
+        'ticket_code',
+        'user_id',
+        'concert_id',
+        'ticket_category_id',
+        'quantity',
+        'total_price',
+        'payment_method',
+        'payment_code',
+        'status',
+        'expires_at',
+    ];
+
+    protected $casts = [
+        'expires_at' => 'datetime',
+        'paid_at' => 'datetime',
+    ];
+
     protected static function booted(): void
     {
         static::creating(function (Booking $booking) {

@@ -33,7 +33,7 @@ class AuthController extends Controller
             return match ($user->role) {
                 'admin' => redirect()->route('admin.dashboard'),
                 'petugas' => redirect()->route('petugas.dashboard'),
-                'event' => redirect()->route('event.dashboard'),
+                'event' => redirect()->route('concerts.index'),
                 default => redirect()->route('user.dashboard'),
             };
         }
