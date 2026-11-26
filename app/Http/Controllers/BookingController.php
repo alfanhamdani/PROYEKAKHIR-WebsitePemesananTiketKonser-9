@@ -21,7 +21,7 @@ class BookingController extends Controller
         $user = $request->user();
 
         $bookings = Booking::with(['concert', 'ticketCategory', 'user'])
-            ->when($user && ! in_array($user->role, ['admin', 'petugas']), function ($query) use ($user) {
+            ->when($user && !in_array($user->role, ['admin', 'petugas']), function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             })
             ->latest()
@@ -41,7 +41,7 @@ class BookingController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if (! $category) {
+            if (!$category) {
                 throw ValidationException::withMessages([
                     'ticket_category_id' => 'Kategori tiket tidak sesuai dengan konser yang dipilih.',
                 ]);
@@ -86,7 +86,7 @@ class BookingController extends Controller
     public function show(Request $request, Booking $booking)
     {
         $user = $request->user();
-        if ($user && ! in_array($user->role, ['admin', 'petugas']) && $booking->user_id !== $user->id) {
+        if ($user && !in_array($user->role, ['admin', 'petugas']) && $booking->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki akses ke pesanan ini.');
         }
 
@@ -98,7 +98,7 @@ class BookingController extends Controller
     public function pay(Request $request, Booking $booking)
     {
         $user = $request->user();
-        if ($user && ! in_array($user->role, ['admin', 'petugas']) && $booking->user_id !== $user->id) {
+        if ($user && !in_array($user->role, ['admin', 'petugas']) && $booking->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki akses untuk membayar pesanan ini.');
         }
 
@@ -150,7 +150,7 @@ class BookingController extends Controller
         $isOwner = (int) $booking->user_id === (int) $user->id;
         $isStaff = in_array(strtolower((string) $user->role), ['admin', 'petugas'], true);
 
-        if (! $isOwner && ! $isStaff) {
+        if (!$isOwner && !$isStaff) {
             abort(403, 'Anda tidak memiliki hak akses ke E-Ticket ini.');
         }
 

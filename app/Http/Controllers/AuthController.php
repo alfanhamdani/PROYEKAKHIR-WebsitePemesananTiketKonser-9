@@ -17,7 +17,7 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials =$request->validate([
+        $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ], [
@@ -26,8 +26,9 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (Auth::attempt($credentials,$request->boolean('remember'))) {
-            $request->session()->regenerate();$user = Auth::user();
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $request->session()->regenerate();
+            $user = Auth::user();
 
             return match ($user->role) {
                 'admin' => redirect()->route('admin.dashboard'),
@@ -49,7 +50,7 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -76,7 +77,8 @@ class AuthController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
-        $request->session()->invalidate();$request->session()->regenerateToken();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('home')
             ->with('success', 'Kamu berhasil keluar dari akun.');

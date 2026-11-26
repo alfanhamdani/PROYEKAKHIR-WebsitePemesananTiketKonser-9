@@ -11,10 +11,12 @@
             @include('concerts._form')
 
             <div class="flex items-center gap-3">
-                <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition">
+                <button type="submit"
+                    class="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition">
                     Simpan Konser
                 </button>
-                <a href="{{ route('concerts.index') }}" class="rounded-xl border border-slate-700 hover:bg-navy-800 px-4 py-2.5 text-sm font-medium text-slate-300 transition">
+                <a href="{{ route('concerts.index') }}"
+                    class="rounded-xl border border-slate-700 hover:bg-navy-800 px-4 py-2.5 text-sm font-medium text-slate-300 transition">
                     Batal
                 </a>
             </div>

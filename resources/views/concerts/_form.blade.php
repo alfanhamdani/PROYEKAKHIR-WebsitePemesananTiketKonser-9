@@ -6,10 +6,8 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
     <div>
         <label class="block text-sm font-medium text-slate-200 mb-1.5">Judul Konser</label>
-        <input type="text"
-               name="title"
-               value="{{ old('title', $concert->title ?? '') }}"
-               class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('title') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
+        <input type="text" name="title" value="{{ old('title', $concert->title ?? '') }}"
+            class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('title') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
         @error('title')
             <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
         @enderror
@@ -17,10 +15,8 @@
 
     <div>
         <label class="block text-sm font-medium text-slate-200 mb-1.5">Artis / Penampil</label>
-        <input type="text"
-               name="artist"
-               value="{{ old('artist', $concert->artist ?? '') }}"
-               class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('artist') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
+        <input type="text" name="artist" value="{{ old('artist', $concert->artist ?? '') }}"
+            class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('artist') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
         @error('artist')
             <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
         @enderror
@@ -28,10 +24,8 @@
 
     <div>
         <label class="block text-sm font-medium text-slate-200 mb-1.5">Lokasi / Venue</label>
-        <input type="text"
-               name="venue"
-               value="{{ old('venue', $concert->venue ?? '') }}"
-               class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('venue') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
+        <input type="text" name="venue" value="{{ old('venue', $concert->venue ?? '') }}"
+            class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('venue') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
         @error('venue')
             <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
         @enderror
@@ -39,13 +33,9 @@
 
     <div>
         <label class="block text-sm font-medium text-slate-200 mb-1.5">Tanggal & Waktu Konser</label>
-        <input type="datetime-local"
-               name="event_date"
-               @unless($isEdit)
-                   min="{{ $minDateTime }}"
-               @endunless
-               value="{{ old('event_date', optional($concert->event_date ?? null)->format('Y-m-d\TH:i')) }}"
-               class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('event_date') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
+        <input type="datetime-local" name="event_date" @unless($isEdit) min="{{ $minDateTime }}" @endunless
+            value="{{ old('event_date', optional($concert->event_date ?? null)->format('Y-m-d\TH:i')) }}"
+            class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('event_date') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
         @error('event_date')
             <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
         @enderror
@@ -53,9 +43,8 @@
 
     <div class="md:col-span-2">
         <label class="block text-sm font-medium text-slate-200 mb-1.5">Deskripsi</label>
-        <textarea name="description"
-                  rows="3"
-                  class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('description') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">{{ old('description', $concert->description ?? '') }}</textarea>
+        <textarea name="description" rows="3"
+            class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('description') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">{{ old('description', $concert->description ?? '') }}</textarea>
         @error('description')
             <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
         @enderror
@@ -63,11 +52,8 @@
 
     <div class="md:col-span-2">
         <label class="inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer">
-            <input type="checkbox"
-                   name="is_published"
-                   value="1"
-                   @checked(old('is_published', ($concert->exists ?? false) ? $concert->is_published : true))
-                   class="rounded border-blue-700 bg-navy-950 text-blue-600 focus:ring-blue-500">
+            <input type="checkbox" name="is_published" value="1" @checked(old('is_published', ($concert->exists ?? false) ? $concert->is_published : true))
+                class="rounded border-blue-700 bg-navy-950 text-blue-600 focus:ring-blue-500">
             <span>Publikasikan konser</span>
         </label>
     </div>
@@ -75,7 +61,9 @@
 
 <div class="border-t border-blue-900/60 pt-6 mb-6">
     <h3 class="text-base font-bold text-white mb-1">Pengaturan Kategori & Kuota Tiket (Tanpa Pilih Kursi)</h3>
-    <p class="text-xs text-slate-400 mb-4">Atur harga dan total kuota untuk tier <strong class="text-blue-300">Reguler</strong>, <strong class="text-blue-300">VIP</strong>, dan <strong class="text-blue-300">VVIP</strong>.</p>
+    <p class="text-xs text-slate-400 mb-4">Atur harga dan total kuota untuk tier <strong
+            class="text-blue-300">Reguler</strong>, <strong class="text-blue-300">VIP</strong>, dan <strong
+            class="text-blue-300">VVIP</strong>.</p>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         @foreach (['Reguler', 'VIP', 'VVIP'] as $tierName)
@@ -96,12 +84,9 @@
 
                 <div>
                     <label class="block text-xs text-slate-300 mb-1">Harga (Rp)</label>
-                    <input type="number"
-                           name="tiers[{{ $tierName }}][price]"
-                           min="1000"
-                           step="1000"
-                           value="{{ old('tiers.' . $tierName . '.price', $existing->price ?? '') }}"
-                           class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    <input type="number" name="tiers[{{ $tierName }}][price]" min="1000" step="1000"
+                        value="{{ old('tiers.' . $tierName . '.price', $existing->price ?? '') }}"
+                        class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
                     @error('tiers.' . $tierName . '.price')
                         <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
                     @enderror
@@ -109,11 +94,9 @@
 
                 <div>
                     <label class="block text-xs text-slate-300 mb-1">Total Kuota Tiket</label>
-                    <input type="number"
-                           name="tiers[{{ $tierName }}][total_quota]"
-                           min="1"
-                           value="{{ old('tiers.' . $tierName . '.total_quota', $existing->total_quota ?? '') }}"
-                           class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                    <input type="number" name="tiers[{{ $tierName }}][total_quota]" min="1"
+                        value="{{ old('tiers.' . $tierName . '.total_quota', $existing->total_quota ?? '') }}"
+                        class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
                     @error('tiers.' . $tierName . '.total_quota')
                         <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
                     @enderror

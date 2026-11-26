@@ -3,23 +3,30 @@
 @section('title', 'Daftar Konser')
 
 @section('content')
-    <section class="relative overflow-hidden rounded-3xl border border-blue-700/40 bg-gradient-to-r from-navy-900 via-navy-800 to-blue-950 p-6 sm:p-10 mb-8 shadow-2xl shadow-blue-950/60">
+    <section
+        class="relative overflow-hidden rounded-3xl border border-blue-700/40 bg-gradient-to-r from-navy-900 via-navy-800 to-blue-950 p-6 sm:p-10 mb-8 shadow-2xl shadow-blue-950/60">
         <div class="max-w-2xl relative z-10">
-            <span class="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-300 mb-4">
+            <span
+                class="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-300 mb-4">
                 <i class="fa-solid fa-sparkles"></i> Reguler • VIP • VVIP — Tanpa Pilih Kursi
             </span>
             <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-3">
-                Find Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">Next Concert</span>
+                Find Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">Next
+                    Concert</span>
             </h1>
             <p class="text-sm sm:text-base text-slate-300 mb-6">
-                Pesan tiket konser favoritmu langsung berdasarkan kategori <strong class="text-white">Reguler</strong>, <strong class="text-white">VIP</strong>, atau <strong class="text-white">VVIP</strong> sesuai kuota yang tersedia.
+                Pesan tiket konser favoritmu langsung berdasarkan kategori <strong class="text-white">Reguler</strong>,
+                <strong class="text-white">VIP</strong>, atau <strong class="text-white">VVIP</strong> sesuai kuota yang
+                tersedia.
             </p>
             <div class="flex flex-wrap items-center gap-3">
-                <a href="#daftar-konser" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition">
+                <a href="#daftar-konser"
+                    class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition">
                     <span>Jelajahi Konser</span>
                     <i class="fa-solid fa-arrow-right text-xs"></i>
                 </a>
-                <a href="{{ route('bookings.index') }}" class="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-navy-950/60 hover:bg-navy-900 px-4 py-2.5 text-sm font-semibold text-blue-200 transition">
+                <a href="{{ route('bookings.index') }}"
+                    class="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-navy-950/60 hover:bg-navy-900 px-4 py-2.5 text-sm font-semibold text-blue-200 transition">
                     <i class="fa-solid fa-ticket text-xs"></i>
                     <span>Lihat E-Ticket Saya</span>
                 </a>
@@ -30,28 +37,26 @@
     <div id="daftar-konser" class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
             <h2 class="text-xl sm:text-2xl font-bold text-white">Konser Tersedia</h2>
-            <p class="text-xs sm:text-sm text-slate-400">Pilih konser lalu tentukan kategori tiket dan jumlah tiket yang diinginkan.</p>
+            <p class="text-xs sm:text-sm text-slate-400">Pilih konser lalu tentukan kategori tiket dan jumlah tiket yang
+                diinginkan.</p>
         </div>
 
         <form method="GET" action="{{ route('concerts.index') }}" class="flex flex-wrap items-center gap-2.5">
-            <input type="text"
-                   name="cari"
-                   value="{{ request('cari') }}"
-                   placeholder="Cari judul, artis, atau venue..."
-                   class="w-full sm:w-64 rounded-xl border border-blue-800/70 bg-navy-900 px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none">
-            <label class="inline-flex items-center gap-2 rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-xs text-slate-300 cursor-pointer">
-                <input type="checkbox"
-                       name="hanya_published"
-                       value="1"
-                       @checked(request()->boolean('hanya_published'))
-                       class="rounded border-blue-700 bg-navy-950 text-blue-600 focus:ring-blue-500">
+            <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari judul, artis, atau venue..."
+                class="w-full sm:w-64 rounded-xl border border-blue-800/70 bg-navy-900 px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none">
+            <label
+                class="inline-flex items-center gap-2 rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-xs text-slate-300 cursor-pointer">
+                <input type="checkbox" name="hanya_published" value="1" @checked(request()->boolean('hanya_published'))
+                    class="rounded border-blue-700 bg-navy-950 text-blue-600 focus:ring-blue-500">
                 <span>Published saja</span>
             </label>
-            <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition">
+            <button type="submit"
+                class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition">
                 Cari
             </button>
             @if (request()->hasAny(['cari', 'hanya_published']))
-                <a href="{{ route('concerts.index') }}" class="rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-navy-800 transition">
+                <a href="{{ route('concerts.index') }}"
+                    class="rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-navy-800 transition">
                     Reset
                 </a>
             @endif
@@ -63,15 +68,19 @@
             @php
                 $minPrice = $concert->ticketCategories->min('price');
             @endphp
-            <article class="group rounded-2xl border border-blue-800/50 bg-navy-900/90 hover:border-blue-500/70 transition overflow-hidden flex flex-col justify-between shadow-lg shadow-black/25">
+            <article
+                class="group rounded-2xl border border-blue-800/50 bg-navy-900/90 hover:border-blue-500/70 transition overflow-hidden flex flex-col justify-between shadow-lg shadow-black/25">
                 <div>
-                    <div class="h-40 bg-gradient-to-br from-blue-800/50 via-navy-800 to-navy-950 p-5 flex flex-col justify-between border-b border-blue-900/60">
+                    <div
+                        class="h-40 bg-gradient-to-br from-blue-800/50 via-navy-800 to-navy-950 p-5 flex flex-col justify-between border-b border-blue-900/60">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 px-2.5 py-1 text-[11px] font-semibold text-blue-300">
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 px-2.5 py-1 text-[11px] font-semibold text-blue-300">
                                 <i class="fa-solid fa-microphone-lines text-[10px]"></i> {{ $concert->artist }}
                             </span>
-                            @if (! $concert->is_published)
-                                <span class="rounded-full bg-amber-500/20 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
+                            @if (!$concert->is_published)
+                                <span
+                                    class="rounded-full bg-amber-500/20 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
                                     Draft
                                 </span>
                             @endif
@@ -85,7 +94,7 @@
                         <div class="text-xs text-slate-300 space-y-1.5">
                             <div class="flex items-center gap-2">
                                 <i class="fa-regular fa-calendar text-blue-400 w-4"></i>
-                               <span>{{ optional($concert->event_date)->format('d M Y, H:i') ?? '-' }} WIB</span>
+                                <span>{{ optional($concert->event_date)->format('d M Y, H:i') ?? '-' }} WIB</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <i class="fa-solid fa-location-dot text-blue-400 w-4"></i>
@@ -117,30 +126,26 @@
 
                     <div class="flex items-center gap-1.5">
                         <a href="{{ route('concerts.show', $concert) }}"
-                           class="rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white transition">
+                            class="rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white transition">
                             Detail & Pesan
                         </a>
                         @auth
-    @if (in_array(strtolower((string) auth()->user()->role), ['admin', 'event'], true))
-        <a href="{{ route('concerts.edit', $concert) }}"
-           title="Ubah"
-           class="rounded-xl border border-blue-800/70 hover:bg-navy-800 px-2.5 py-2 text-xs text-amber-300 transition">
-            <i class="fa-solid fa-pen"></i>
-        </a>
-        <form action="{{ route('concerts.destroy', $concert) }}"
-              method="POST"
-              class="inline"
-              onsubmit="return confirm('Hapus konser ini beserta kategori tiketnya?')">
-            @csrf
-            @method('DELETE')
-            <button type="submit"
-                    title="Hapus"
-                    class="rounded-xl border border-rose-900/70 hover:bg-rose-950/70 px-2.5 py-2 text-xs text-rose-400 transition">
-                <i class="fa-solid fa-trash"></i>
-            </button>
-        </form>
-    @endif
-@endauth
+                            @if (in_array(strtolower((string) auth()->user()->role), ['admin', 'event'], true))
+                                <a href="{{ route('concerts.edit', $concert) }}" title="Ubah"
+                                    class="rounded-xl border border-blue-800/70 hover:bg-navy-800 px-2.5 py-2 text-xs text-amber-300 transition">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <form action="{{ route('concerts.destroy', $concert) }}" method="POST" class="inline"
+                                    onsubmit="return confirm('Hapus konser ini beserta kategori tiketnya?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" title="Hapus"
+                                        class="rounded-xl border border-rose-900/70 hover:bg-rose-950/70 px-2.5 py-2 text-xs text-rose-400 transition">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            @endif
+                        @endauth
                         </form>
                     </div>
                 </div>

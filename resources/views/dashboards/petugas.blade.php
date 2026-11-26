@@ -4,11 +4,13 @@
 
 @section('content')
     <div class="mb-8">
-        <span class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300 mb-2">
+        <span
+            class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300 mb-2">
             <i class="fa-solid fa-ticket"></i> Dashboard Petugas Lapangan
         </span>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Monitoring Kuota & Tiket Masuk</h1>
-        <p class="text-sm text-slate-400 mt-1">Pantau sisa kuota kategori Reguler, VIP, dan VVIP serta daftar tiket pesanan pembeli.</p>
+        <p class="text-sm text-slate-400 mt-1">Pantau sisa kuota kategori Reguler, VIP, dan VVIP serta daftar tiket pesanan
+            pembeli.</p>
     </div>
 
     <div class="rounded-2xl border border-blue-800/60 bg-navy-900/90 p-6 mb-8">

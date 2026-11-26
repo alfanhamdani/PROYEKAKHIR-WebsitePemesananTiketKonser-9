@@ -52,10 +52,11 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        $myBookings = class_exists(Booking::class)
+        // Ganti dari $myBookings menjadi $bookings
+        $bookings = class_exists(Booking::class)
             ? auth()->user()->bookings()->with(['concert', 'ticketCategory'])->latest()->get()
             : collect();
 
-        return view('dashboards.user', compact('concerts', 'myBookings'));
+        return view('dashboards.user', compact('concerts', 'bookings'));
     }
 }

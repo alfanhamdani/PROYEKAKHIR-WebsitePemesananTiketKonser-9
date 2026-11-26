@@ -22,7 +22,7 @@ class ConcertController extends Controller
                         ->orWhere('venue', 'like', "%{$cari}%");
                 });
             })
-            ->when($request->boolean('hanya_published'), fn ($q) => $q->published())
+            ->when($request->boolean('hanya_published'), fn($q) => $q->published())
             ->latest('event_date')
             ->paginate(10)
             ->withQueryString();

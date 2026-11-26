@@ -13,7 +13,8 @@
         </a>
 
         @if (in_array(auth()->user()?->role, ['admin', 'event']))
-            <a href="{{ route('concerts.edit', $concert) }}" class="rounded-xl border border-blue-700/60 bg-navy-900 hover:bg-navy-800 px-4 py-2 text-xs font-semibold text-blue-200 transition">
+            <a href="{{ route('concerts.edit', $concert) }}"
+                class="rounded-xl border border-blue-700/60 bg-navy-900 hover:bg-navy-800 px-4 py-2 text-xs font-semibold text-blue-200 transition">
                 Edit Konser
             </a>
         @endif
@@ -22,7 +23,8 @@
     <div class="grid grid-cols-1 {{ $isAdmin ? 'lg:grid-cols-1' : 'lg:grid-cols-3' }} gap-6">
         <div class="{{ $isAdmin ? 'lg:col-span-1' : 'lg:col-span-2' }} space-y-6">
             <div class="rounded-2xl border border-blue-800/50 bg-navy-900/90 p-6 shadow-xl">
-                <div class="inline-flex items-center gap-2 rounded-full border border-blue-700/50 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-200 mb-3">
+                <div
+                    class="inline-flex items-center gap-2 rounded-full border border-blue-700/50 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-200 mb-3">
                     <span>{{ $concert->artist }}</span>
                 </div>
 
@@ -31,7 +33,8 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-300 mb-5">
                     <div class="rounded-xl border border-blue-900/60 bg-navy-950/70 p-3.5">
                         <div class="text-xs text-slate-400 mb-0.5">Jadwal Konser</div>
-                        <div class="font-semibold text-white">{{ optional($concert->event_date)->format('d M Y, H:i') }} WIB</div>
+                        <div class="font-semibold text-white">{{ optional($concert->event_date)->format('d M Y, H:i') }} WIB
+                        </div>
                     </div>
                     <div class="rounded-xl border border-blue-900/60 bg-navy-950/70 p-3.5">
                         <div class="text-xs text-slate-400 mb-0.5">Lokasi / Venue</div>
@@ -46,7 +49,8 @@
 
             <div class="rounded-2xl border border-blue-800/50 bg-navy-900/90 p-6">
                 <h2 class="text-lg font-bold text-white mb-1">Kategori Tiket (Tanpa Nomor Kursi)</h2>
-                <p class="text-xs text-slate-400 mb-4">Akses zona berdiri/festival sesuai kategori Reguler, VIP, dan VVIP.</p>
+                <p class="text-xs text-slate-400 mb-4">Akses zona berdiri/festival sesuai kategori Reguler, VIP, dan VVIP.
+                </p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     @forelse ($concert->ticketCategories as $category)
@@ -85,17 +89,15 @@
                                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                                     Kategori Tiket
                                 </label>
-                                <select id="ticket_category_id"
-                                        name="ticket_category_id"
-                                        class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('ticket_category_id') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
+                                <select id="ticket_category_id" name="ticket_category_id"
+                                    class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('ticket_category_id') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
                                     <option value="" data-price="0" data-name="-">-- Pilih Kategori --</option>
                                     @foreach ($concert->ticketCategories as $category)
-                                        <option value="{{ $category->id }}"
-                                                data-price="{{ (int) $category->price }}"
-                                                data-name="{{ $category->name }}"
-                                                @selected(old('ticket_category_id') == $category->id)
-                                                @disabled($category->available_quota < 1)>
-                                            {{ $category->name }} — Rp {{ number_format($category->price, 0, ',', '.') }} (Sisa: {{ $category->available_quota }})
+                                        <option value="{{ $category->id }}" data-price="{{ (int) $category->price }}"
+                                            data-name="{{ $category->name }}" @selected(old('ticket_category_id') == $category->id)
+                                            @disabled($category->available_quota < 1)>
+                                            {{ $category->name }} — Rp {{ number_format($category->price, 0, ',', '.') }} (Sisa:
+                                            {{ $category->available_quota }})
                                         </option>
                                     @endforeach
                                 </select>
@@ -108,12 +110,7 @@
                                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                                     Jumlah Tiket (Maks. 4 Tiket)
                                 </label>
-                                <input id="quantity"
-                                    type="number"
-                                    name="quantity"
-                                    min="1"
-                                    max="4"
-                                    value="{{ old('quantity', 1) }}"
+                                <input id="quantity" type="number" name="quantity" min="1" max="4" value="{{ old('quantity', 1) }}"
                                     class="w-full rounded-xl border bg-navy-950 px-3.5 py-2.5 text-sm text-white focus:outline-none {{ $errors->has('quantity') ? 'border-rose-500' : 'border-blue-800/70 focus:border-blue-500' }}">
                                 @error('quantity')
                                     <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
@@ -125,9 +122,11 @@
                                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                                     Metode Pembayaran
                                 </label>
-                                <div class="rounded-xl border border-blue-500/50 bg-blue-950/40 p-3 flex items-center justify-between">
+                                <div
+                                    class="rounded-xl border border-blue-500/50 bg-blue-950/40 p-3 flex items-center justify-between">
                                     <div class="flex items-center gap-2.5">
-                                        <span class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-300">
+                                        <span
+                                            class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-300">
                                             <i class="fa-solid fa-qrcode"></i>
                                         </span>
                                         <div>
@@ -135,7 +134,8 @@
                                             <div class="text-[11px] text-slate-400">Scan QR Code pembayaran</div>
                                         </div>
                                     </div>
-                                    <span class="rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                                    <span
+                                        class="rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
                                         AKTIF
                                     </span>
                                 </div>
@@ -156,14 +156,15 @@
                             </div>
 
                             <button type="submit"
-                                    class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-3 text-sm font-semibold text-white transition shadow-lg shadow-blue-950/50">
+                                class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-3 text-sm font-semibold text-white transition shadow-lg shadow-blue-950/50">
                                 Konfirmasi &amp; Pesan Tiket (QRIS)
                             </button>
                         </form>
                     @else
                         <div class="rounded-xl border border-blue-800/60 bg-navy-950/80 p-4 text-center space-y-3">
                             <p class="text-xs text-slate-300">Silakan login terlebih dahulu untuk memesan tiket konser ini.</p>
-                            <a href="{{ route('login') }}" class="inline-block rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs font-semibold text-white transition">
+                            <a href="{{ route('login') }}"
+                                class="inline-block rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs font-semibold text-white transition">
                                 Login Sekarang
                             </a>
                         </div>
