@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreConcertRequest;
 use App\Http\Requests\UpdateConcertRequest;
 use App\Models\Concert;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class ConcertController extends Controller
 {
@@ -42,6 +44,7 @@ class ConcertController extends Controller
         $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $request) {
+            // 1. Simpan Konser
             $concert = new Concert([
                 'title' => $validated['title'],
                 'artist' => $validated['artist'],
@@ -53,6 +56,7 @@ class ConcertController extends Controller
             $concert->user_id = $request->user()?->id;
             $concert->save();
 
+            // 2. Simpan Kategori Tiket
             foreach (['Reguler', 'VIP', 'VVIP'] as $tierName) {
                 $tierInput = $validated['tiers'][$tierName];
                 $concert->ticketCategories()->create([
@@ -62,23 +66,41 @@ class ConcertController extends Controller
                     'available_quota' => $tierInput['total_quota'],
                 ]);
             }
+
+            // 3. Simpan Banyak Petugas (Looping dari form array)
+            if ($request->filled('petugas')) {
+                foreach ($request->petugas as $pData) {
+                    if (!empty($pData['name']) && !empty($pData['email']) && !empty($pData['password'])) {
+                        $petugas = User::create([
+                            'name' => $pData['name'],
+                            'email' => $pData['email'],
+                            'password' => Hash::make($pData['password']),
+                            'role' => 'petugas',
+                        ]);
+
+                        // Hubungkan ke konser melalui tabel pivot concert_petugas
+                        $concert->petugas()->attach($petugas->id);
+                    }
+                }
+            }
         });
 
         return redirect()
             ->route('concerts.index')
-            ->with('success', 'Data konser dan kategori tiket (Reguler, VIP, VVIP) berhasil ditambahkan.');
+            ->with('success', 'Data konser, kategori tiket, dan daftar petugas lapangan berhasil ditambahkan.');
     }
 
     public function show(Concert $concert)
     {
-        $concert->load(['ticketCategories', 'bookings']);
+        $concert->load(['ticketCategories', 'bookings', 'petugas']);
 
         return view('concerts.show', compact('concert'));
     }
 
     public function edit(Concert $concert)
     {
-        $concert->load('ticketCategories');
+        // Muat relasi kategori tiket dan petugas yang bertugas
+        $concert->load(['ticketCategories', 'petugas']);
 
         return view('concerts.edit', compact('concert'));
     }
@@ -87,7 +109,8 @@ class ConcertController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($validated, $concert) {
+        DB::transaction(function () use ($validated, $request, $concert) {
+            // 1. Perbarui Data Konser Utama
             $concert->update([
                 'title' => $validated['title'],
                 'artist' => $validated['artist'],
@@ -97,6 +120,7 @@ class ConcertController extends Controller
                 'is_published' => $validated['is_published'] ?? false,
             ]);
 
+            // 2. Perbarui Kategori Tiket
             $concert->load('ticketCategories');
 
             foreach (['Reguler', 'VIP', 'VVIP'] as $tierName) {
@@ -122,11 +146,30 @@ class ConcertController extends Controller
                     ]);
                 }
             }
+
+            // 3. Tambahkan Petugas Baru (Jika EO mengisi form tambahan petugas saat edit)
+            if ($request->filled('new_petugas.email') && !empty($request->new_petugas['name'])) {
+                $request->validate([
+                    'new_petugas.name' => ['required', 'string', 'max:100'],
+                    'new_petugas.email' => ['required', 'email', 'max:150', 'unique:users,email'],
+                    'new_petugas.password' => ['required', 'string', 'min:8'],
+                ]);
+
+                $petugas = User::create([
+                    'name' => $request->new_petugas['name'],
+                    'email' => $request->new_petugas['email'],
+                    'password' => Hash::make($request->new_petugas['password']),
+                    'role' => 'petugas',
+                ]);
+
+                // Hubungkan ke konser via tabel pivot concert_petugas
+                $concert->petugas()->attach($petugas->id);
+            }
         });
 
         return redirect()
             ->route('concerts.index')
-            ->with('success', 'Data konser dan kuota tiket berhasil diperbarui.');
+            ->with('success', 'Data konser, kuota tiket, dan petugas lapangan berhasil diperbarui.');
     }
 
     public function destroy(Concert $concert)
@@ -136,5 +179,34 @@ class ConcertController extends Controller
         return redirect()
             ->route('concerts.index')
             ->with('success', 'Data konser berhasil dihapus.');
+    }
+
+    // Method untuk menyimpan petugas baru melalui halaman lain (jika dibutuhkan terpisah)
+    public function storePetugas(Request $request, Concert $concert)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+        ]);
+
+        $petugas = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'petugas',
+        ]);
+
+        $concert->petugas()->attach($petugas->id);
+
+        return back()->with('success', 'Petugas lapangan berhasil ditambahkan dan ditugaskan ke konser ini!');
+    }
+
+    // Method untuk menghapus penugasan petugas dari konser ini (Detach dari tabel pivot)
+    public function destroyPetugas(Concert $concert, User $petugas)
+    {
+        $concert->petugas()->detach($petugas->id);
+
+        return back()->with('success', 'Penugasan petugas berhasil dihapus dari konser ini.');
     }
 }

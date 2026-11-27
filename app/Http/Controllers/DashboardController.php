@@ -7,6 +7,7 @@ use App\Models\Concert;
 use App\Models\TicketCategory;
 use App\Models\User;
 use Illuminate\View\View;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -27,12 +28,21 @@ class DashboardController extends Controller
 
     public function petugas(): View
     {
-        $categories = class_exists(TicketCategory::class)
-            ? TicketCategory::with('concert')->latest()->get()
+        $user = auth()->user();
+
+        // Ambil ID konser yang ditugaskan khusus ke petugas ini melalui relasi pivot
+        $concertIds = method_exists($user, 'concertsAsPetugas')
+            ? $user->concertsAsPetugas()->pluck('concerts.id')
             : collect();
 
+        // Filter kategori tiket hanya untuk konser yang ditugaskan ke petugas ini
+        $categories = class_exists(TicketCategory::class)
+            ? TicketCategory::with('concert')->whereIn('concert_id', $concertIds)->latest()->get()
+            : collect();
+
+        // Filter pesanan tiket hanya untuk konser yang ditugaskan ke petugas ini
         $bookings = class_exists(Booking::class)
-            ? Booking::with(['user', 'concert', 'ticketCategory'])->latest()->take(15)->get()
+            ? Booking::with(['user', 'concert', 'ticketCategory'])->whereIn('concert_id', $concertIds)->latest()->take(15)->get()
             : collect();
 
         return view('dashboards.petugas', compact('categories', 'bookings'));
@@ -42,7 +52,7 @@ class DashboardController extends Controller
     {
         // Ambil konser yang HANYA dibuat oleh user/EO yang sedang login
         $concerts = Concert::with('ticketCategories')
-            ->where('user_id', auth()->id()) // <--- Tambahkan filter ini
+            ->where('user_id', auth()->id())
             ->latest()
             ->get();
 
@@ -56,11 +66,35 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        // Ganti dari $myBookings menjadi $bookings
         $bookings = class_exists(Booking::class)
             ? auth()->user()->bookings()->with(['concert', 'ticketCategory'])->latest()->get()
             : collect();
 
         return view('dashboards.user', compact('concerts', 'bookings'));
+    }
+
+    public function updateUserRole(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'role' => ['required', 'in:admin,event,petugas,user'],
+        ]);
+
+        $user->update([
+            'role' => $validated['role'],
+        ]);
+
+        return back()->with('success', 'Role pengguna berhasil diperbarui!');
+    }
+
+    public function destroyUser(User $user)
+    {
+        // Opsional: cegah admin menghapus akunnya sendiri
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        $user->delete();
+
+        return back()->with('success', 'Pengguna berhasil dihapus dari sistem.');
     }
 }

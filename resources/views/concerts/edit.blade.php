@@ -107,6 +107,62 @@
                 </div>
             </div>
 
+            <!-- BAGIAN PENGELOLAAN PETUGAS LAPANGAN -->
+            <div class="border-t border-blue-900/60 pt-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white mb-1">Petugas Lapangan Terkait</h3>
+                        <p class="text-xs text-slate-400">Daftar petugas yang memantau konser ini dan opsi penambahan
+                            petugas baru.</p>
+                    </div>
+                </div>
+
+                <!-- Daftar Petugas yang Sudah Ditugaskan -->
+                <div class="space-y-3 mb-4">
+                    @forelse ($concert->petugas as $p)
+                        <div class="flex items-center justify-between rounded-xl border border-blue-900/50 bg-navy-950/60 p-3">
+                            <div>
+                                <p class="text-xs font-bold text-white">{{ $p->name }}</p>
+                                <p class="text-[11px] text-slate-400">{{ $p->email }}</p>
+                            </div>
+                            <!-- Tombol Hapus Relasi Petugas dari Konser Ini -->
+                            <button type="submit" form="remove-petugas-{{ $p->id }}"
+                                class="rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-2.5 py-1 text-[11px] font-semibold text-rose-300 transition">
+                                Hapus Penugasan
+                            </button>
+                        </div>
+                    @empty
+                        <p class="text-xs text-slate-400 italic">Belum ada petugas lapangan yang ditugaskan ke konser ini.</p>
+                    @endforelse
+                </div>
+
+                <!-- Form Tambah Petugas Baru Saat Edit -->
+                <div class="rounded-2xl border border-blue-800/60 bg-navy-950/80 p-4 space-y-3">
+                    <h4 class="text-xs font-bold text-blue-300 uppercase tracking-wider">Tambah Petugas Baru untuk Konser
+                        Ini</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Nama Petugas</label>
+                            <input type="text" name="new_petugas[name]" value="{{ old('new_petugas.name') }}"
+                                class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
+                                placeholder="Nama Petugas">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Email Petugas</label>
+                            <input type="email" name="new_petugas[email]" value="{{ old('new_petugas.email') }}"
+                                class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
+                                placeholder="email@petugas.com">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-300 mb-1">Password</label>
+                            <input type="password" name="new_petugas[password]"
+                                class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
+                                placeholder="Min. 8 karakter">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="flex items-center gap-3">
                 <button type="submit"
                     class="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition">

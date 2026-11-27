@@ -88,4 +88,9 @@ class Concert extends Model
 
         return asset('images/concerts/hindia.jpeg');
     }
+
+    public function petugas()
+    {
+        return $this->belongsToMany(User::class, 'concert_petugas', 'concert_id', 'user_id');
+    }
 }

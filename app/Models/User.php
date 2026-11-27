@@ -50,4 +50,9 @@ class User extends Authenticatable
             default => 'user.dashboard',
         };
     }
+
+    public function concertsAsPetugas()
+    {
+        return $this->belongsToMany(Concert::class, 'concert_petugas', 'user_id', 'concert_id');
+    }
 }

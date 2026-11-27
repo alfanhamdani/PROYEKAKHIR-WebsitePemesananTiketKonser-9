@@ -79,3 +79,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings/{booking}/payment/confirm', [BookingController::class, 'confirmPayment'])->name('bookings.payment.confirm');
     Route::get('/bookings/{booking}/download', [BookingController::class, 'downloadTicket'])->name('bookings.download');
 });
+
+// Rute untuk menyimpan petugas baru ke konser tertentu
+Route::post('/concerts/{concert}/petugas', [ConcertController::class, 'storePetugas'])
+    ->name('concerts.petugas.store')
+    ->middleware(['auth', 'role:event']); // Sesuaikan middleware role Anda
+
+Route::delete('/concerts/{concert}/petugas/{petugas}', [ConcertController::class, 'destroyPetugas'])
+    ->name('concerts.petugas.destroy')
+    ->middleware(['auth', 'role:event']);
