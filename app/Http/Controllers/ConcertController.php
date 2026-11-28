@@ -105,9 +105,34 @@ class ConcertController extends Controller
         return view('concerts.edit', compact('concert'));
     }
 
-    public function update(UpdateConcertRequest $request, Concert $concert)
+    public function update(Request $request, Concert $concert)
     {
-        $validated = $request->validated();
+        $userRole = strtolower((string) auth()->user()?->role);
+
+        // 1. JIKA YANG MENGEDIT ADALAH ADMIN
+        if ($userRole === 'admin') {
+            $concert->update([
+                'is_published' => $request->has('is_published') ? 1 : 0,
+            ]);
+
+            return redirect()
+                ->to('/admin/dashboard')
+                ->with('success', 'Status publikasi konser berhasil diperbarui oleh Admin.');
+        }
+
+        // 2. JIKA YANG MENGEDIT ADALAH EVENT ORGANIZER (EO)
+        // Jalankan validasi penuh dan transaksi database seperti semula
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'artist' => 'required|string|max:255',
+            'venue' => 'required|string|max:255',
+            'event_date' => 'required|date',
+            'description' => 'nullable|string',
+            'is_published' => 'nullable',
+            'tiers' => 'required|array',
+            'tiers.*.price' => 'required|numeric|min:0',
+            'tiers.*.total_quota' => 'required|integer|min:1',
+        ]);
 
         DB::transaction(function () use ($validated, $request, $concert) {
             // 1. Perbarui Data Konser Utama
@@ -117,7 +142,7 @@ class ConcertController extends Controller
                 'venue' => $validated['venue'],
                 'event_date' => $validated['event_date'],
                 'description' => $validated['description'] ?? null,
-                'is_published' => $validated['is_published'] ?? false,
+                'is_published' => $request->has('is_published') ? 1 : 0,
             ]);
 
             // 2. Perbarui Kategori Tiket
@@ -168,7 +193,7 @@ class ConcertController extends Controller
         });
 
         return redirect()
-            ->route('concerts.index')
+            ->to('/event/dashboard')
             ->with('success', 'Data konser, kuota tiket, dan petugas lapangan berhasil diperbarui.');
     }
 

@@ -18,10 +18,16 @@
         : 'Daftar pesanan tiket konser berdasarkan kategori Reguler, VIP, dan VVIP.' }}
             </p>
         </div>
-        <a href="{{ route('concerts.index') }}"
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ route('concerts.index') }}" class="text-sm text-blue-300 hover:text-blue-200 transition">
+                &larr; Kembali
+            </a>
+
+            <a href="{{ route('concerts.index') }}"
             class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition">
             + Pesan Tiket Lagi
         </a>
+        </div>
     </div>
 
     <div class="overflow-x-auto rounded-2xl border border-blue-800/50 bg-navy-900/90">

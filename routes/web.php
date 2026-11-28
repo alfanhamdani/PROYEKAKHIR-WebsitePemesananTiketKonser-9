@@ -37,15 +37,15 @@ Route::middleware('auth')->group(function () {
         ->name('admin.dashboard');
 
     Route::get('/petugas/dashboard', [DashboardController::class, 'petugas'])
-        ->middleware('role:petugas,admin')
+        ->middleware('role:petugas')
         ->name('petugas.dashboard');
 
     Route::get('/event/dashboard', [DashboardController::class, 'event'])
-        ->middleware('role:event,admin')
+        ->middleware('role:event')
         ->name('event.dashboard');
 
     Route::get('/user/dashboard', [DashboardController::class, 'user'])
-        ->middleware('role:user,admin')
+        ->middleware('role:user')
         ->name('user.dashboard');
 });
 

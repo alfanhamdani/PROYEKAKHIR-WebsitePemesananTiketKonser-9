@@ -186,4 +186,16 @@ class DashboardController extends Controller
             'booking' => $booking
         ]);
     }
+
+    public function index()
+    {
+        // Mengambil konser milik EO beserta data bookings yang berstatus 'paid'
+        $concerts = \App\Models\Concert::with([
+            'bookings' => function ($query) {
+                $query->where('status', 'paid');
+            }
+        ])->latest()->get();
+
+        return view('dashboards.eo', compact('concerts'));
+    }
 }

@@ -60,25 +60,25 @@
                     const row = document.createElement('div');
                     row.className = 'petugas-row grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl border border-blue-900/50 bg-navy-900/50 relative';
                     row.innerHTML = `
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nama Petugas</label>
-                    <input type="text" name="petugas[${petugasIndex}][name]"
-                        class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-                        placeholder="Nama Petugas">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Email Petugas</label>
-                    <input type="email" name="petugas[${petugasIndex}][email]"
-                        class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-                        placeholder="email@petugas.com">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Password</label>
-                    <input type="password" name="petugas[${petugasIndex}][password]"
-                        class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-                        placeholder="Min. 8 karakter">
-                </div>
-            `;
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nama Petugas</label>
+                        <input type="text" name="petugas[${petugasIndex}][name]"
+                            class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                            placeholder="Nama Petugas">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Email Petugas</label>
+                        <input type="email" name="petugas[${petugasIndex}][email]"
+                            class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                            placeholder="email@petugas.com">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Password</label>
+                        <input type="password" name="petugas[${petugasIndex}][password]"
+                            class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                            placeholder="Min. 8 karakter">
+                    </div>
+                `;
                     container.appendChild(row);
                     petugasIndex++;
                 });
@@ -89,7 +89,7 @@
                     class="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition shadow-lg shadow-blue-600/25">
                     Simpan Konser & Petugas
                 </button>
-                <a href="{{ route('concerts.index') }}"
+                <a href="{{ url('/event/dashboard') }}"
                     class="rounded-xl border border-slate-700 hover:bg-navy-800 px-4 py-2.5 text-sm font-medium text-slate-300 transition">
                     Batal
                 </a>

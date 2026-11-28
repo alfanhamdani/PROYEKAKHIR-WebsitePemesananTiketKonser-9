@@ -4,24 +4,31 @@
 
 @section('content')
     @php
-        $isAdmin = strtolower((string) auth()->user()?->role) === 'admin';
+        $userRole = strtolower((string) auth()->user()?->role);
+        $canBook = !auth()->check() || $userRole === 'user';
+
+        // Menentukan URL tombol kembali berdasarkan role
+        $backUrl = route('concerts.index'); // Default untuk user / tamu
+        $backText = 'Kembali ke Daftar Konser';
+
+        if ($userRole === 'admin') {
+            // Sesuaikan route dashboard admin Anda jika berbeda (misal: route('admin.dashboard'))
+            $backUrl = url('/admin/dashboard');
+            $backText = 'Kembali ke Dashboard Admin';
+        } elseif ($userRole === 'event') {
+            $backUrl = url('/event/dashboard');
+            $backText = 'Kembali ke Dashboard Event';
+        }
     @endphp
 
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('concerts.index') }}" class="text-sm text-blue-300 hover:text-blue-200 transition">
-            &larr; Kembali ke Daftar Konser
+        <a href="{{ $backUrl }}" class="text-sm text-blue-300 hover:text-blue-200 transition">
+            &larr; {{ $backText }}
         </a>
-
-        @if (in_array(auth()->user()?->role, ['admin', 'event']))
-            <a href="{{ route('concerts.edit', $concert) }}"
-                class="rounded-xl border border-blue-700/60 bg-navy-900 hover:bg-navy-800 px-4 py-2 text-xs font-semibold text-blue-200 transition">
-                Edit Konser
-            </a>
-        @endif
     </div>
 
-    <div class="grid grid-cols-1 {{ $isAdmin ? 'lg:grid-cols-1' : 'lg:grid-cols-3' }} gap-6">
-        <div class="{{ $isAdmin ? 'lg:col-span-1' : 'lg:col-span-2' }} space-y-6">
+    <div class="grid grid-cols-1 {{ $canBook ? 'lg:grid-cols-3' : 'lg:grid-cols-1' }} gap-6">
+        <div class="{{ $canBook ? 'lg:col-span-2' : 'lg:col-span-1' }} space-y-6">
             <div class="rounded-2xl border border-blue-800/50 bg-navy-900/90 p-6 shadow-xl">
                 <div
                     class="inline-flex items-center gap-2 rounded-full border border-blue-700/50 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-200 mb-3">
@@ -73,7 +80,7 @@
             </div>
         </div>
 
-        @unless ($isAdmin)
+        @if ($canBook)
             <div class="lg:col-span-1">
                 <div class="rounded-2xl border border-blue-800/50 bg-navy-900/90 p-6 shadow-xl sticky top-6">
                     <h2 class="text-lg font-bold text-white mb-1">Pesan Tiket Konser</h2>
@@ -162,7 +169,7 @@
                         </form>
                     @else
                         <div class="rounded-xl border border-blue-800/60 bg-navy-950/80 p-4 text-center space-y-3">
-                            <p class="text-xs text-slate-300">Silakan login terlebih dahulu untuk memesan tiket konser ini.</p>
+                            <p class="text-xs text-slate-300">Silakan login sebagai pengguna untuk memesan tiket konser ini.</p>
                             <a href="{{ route('login') }}"
                                 class="inline-block rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs font-semibold text-white transition">
                                 Login Sekarang
@@ -171,10 +178,10 @@
                     @endauth
                 </div>
             </div>
-        @endunless
+        @endif
     </div>
 
-    @unless ($isAdmin)
+    @if ($canBook)
         @auth
             <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
             <script>
@@ -235,5 +242,5 @@
                 })();
             </script>
         @endauth
-    @endunless
+    @endif
 @endsection

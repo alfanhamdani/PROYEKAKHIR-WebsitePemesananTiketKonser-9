@@ -112,10 +112,6 @@
 
             <div class="flex flex-wrap items-center gap-3 mt-7">
                 @auth
-                    <a href="{{ route('concerts.index') }}"
-                        class="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition">
-                        Jelajahi Konser &rarr;
-                    </a>
                     <a href="{{ route(auth()->user()->dashboardRouteName()) }}"
                         class="rounded-xl border border-blue-700/80 bg-navy-900/80 hover:bg-navy-800 px-5 py-3 text-sm font-semibold text-slate-200 transition">
                         Dashboard {{ ucfirst(auth()->user()->role) }}

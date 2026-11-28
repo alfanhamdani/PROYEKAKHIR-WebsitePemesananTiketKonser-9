@@ -41,6 +41,10 @@ class BookingController extends Controller
                 ->lockForUpdate()
                 ->first();
 
+            if (strtolower((string) auth()->user()?->role) !== 'user') {
+                abort(403, 'Hanya akun pengguna (pembeli) yang dapat memesan tiket.');
+            }
+
             if (!$category) {
                 throw ValidationException::withMessages([
                     'ticket_category_id' => 'Kategori tiket tidak sesuai dengan konser yang dipilih.',

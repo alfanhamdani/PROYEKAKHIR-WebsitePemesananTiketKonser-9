@@ -18,10 +18,13 @@
             <p class="text-xs text-slate-400 mt-1">Kelola data konser, kuota kategori Reguler/VIP/VVIP, serta pantau pengguna &amp; pesanan.</p>
         </div>
 
-        <a href="{{ route('concerts.create') }}"
-           class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition">
-            + Tambah Konser Baru
-        </a>
+        {{-- Tombol Tambah Konser hanya muncul jika role adalah event (EO), admin tidak bisa --}}
+        @if (strtolower((string) auth()->user()?->role) === 'event')
+            <a href="{{ route('concerts.create') }}"
+               class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition">
+                + Tambah Konser Baru
+            </a>
+        @endif
     </div>
 
     @if (session('success'))
@@ -55,9 +58,6 @@
     <div class="rounded-2xl border border-blue-800/60 bg-navy-900/90 p-6 shadow-xl mb-8">
         <div class="flex items-center justify-between gap-3 mb-4">
             <h2 class="text-lg font-bold text-white">Daftar Konser Terbaru</h2>
-            <a href="{{ route('concerts.index') }}" class="text-xs font-semibold text-blue-300 hover:text-blue-200 transition">
-                Lihat Semua Konser &rarr;
-            </a>
         </div>
 
         <div class="overflow-x-auto">
