@@ -26,26 +26,26 @@ class DashboardController extends Controller
         ));
     }
 
-    public function petugas(): View
+    public function petugas(Request $request): View
     {
         $user = auth()->user();
 
-        // Ambil ID konser yang ditugaskan khusus ke petugas ini melalui relasi pivot
         $concertIds = method_exists($user, 'concertsAsPetugas')
             ? $user->concertsAsPetugas()->pluck('concerts.id')
             : collect();
 
-        // Filter kategori tiket hanya untuk konser yang ditugaskan ke petugas ini
-        $categories = class_exists(TicketCategory::class)
-            ? TicketCategory::with('concert')->whereIn('concert_id', $concertIds)->latest()->get()
+        $categories = class_exists(\App\Models\TicketCategory::class)
+            ? \App\Models\TicketCategory::with('concert')->whereIn('concert_id', $concertIds)->latest()->get()
             : collect();
 
-        // Filter pesanan tiket hanya untuk konser yang ditugaskan ke petugas ini
-        $bookings = class_exists(Booking::class)
-            ? Booking::with(['user', 'concert', 'ticketCategory'])->whereIn('concert_id', $concertIds)->latest()->take(15)->get()
-            : collect();
+        // Ambil riwayat log scan terbaru
+        $scanLogs = \App\Models\ScanLog::with(['booking.user', 'concert'])
+            ->whereIn('concert_id', $concertIds)
+            ->latest()
+            ->take(15)
+            ->get();
 
-        return view('dashboards.petugas', compact('categories', 'bookings'));
+        return view('dashboards.petugas', compact('categories', 'scanLogs'));
     }
 
     public function event(): View
@@ -96,5 +96,94 @@ class DashboardController extends Controller
         $user->delete();
 
         return back()->with('success', 'Pengguna berhasil dihapus dari sistem.');
+    }
+
+    public function processScan(Request $request)
+    {
+        $request->validate([
+            'qr_data' => ['required', 'string'],
+        ]);
+
+        $qrRaw = $request->qr_data;
+        $ticketCode = null;
+
+        $jsonDecoded = json_decode($qrRaw, true);
+        if ($jsonDecoded) {
+            $ticketCode = $jsonDecoded['code'] ?? null;
+        } else {
+            $ticketCode = $qrRaw;
+        }
+
+        $petugas = auth()->user();
+
+        // Cari data booking berdasarkan ticket_code
+        $booking = \App\Models\Booking::where('ticket_code', $ticketCode)->first();
+
+        // 1. Jika tiket tidak ditemukan di database
+        if (!$booking) {
+            \App\Models\ScanLog::create([
+                'user_id' => $petugas->id,
+                'concert_id' => 1,
+                'ticket_code' => $ticketCode ?? 'UNKNOWN',
+                'status' => 'Gagal',
+                'message' => 'Tiket tidak ditemukan di database.'
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Tiket dengan kode tersebut tidak ditemukan di database!'
+            ], 404);
+        }
+
+        // 2. CEK UTAMA: APAKAH TIKET SUDAH PERNAH DIGUNAKAN SEBELUMNYA?
+        if (!empty($booking->checked_in_at)) {
+            // Catat ke riwayat scan bahwa tiket ini ditolak karena sudah dipakai
+            \App\Models\ScanLog::create([
+                'user_id' => $petugas->id,
+                'concert_id' => $booking->concert_id,
+                'booking_id' => $booking->id,
+                'ticket_code' => $ticketCode,
+                'status' => 'Ditolak (Sudah Digunakan)',
+                'message' => $booking->ticketCategory?->name ?? 'Reguler'
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'TIKET INVALID! Tiket ini sudah pernah digunakan pada ' . $booking->checked_in_at . '.'
+            ], 400);
+        }
+
+        // 3. Cek otorisasi petugas terhadap konser
+        $concertIds = method_exists($petugas, 'concertsAsPetugas')
+            ? $petugas->concertsAsPetugas()->pluck('concerts.id')
+            : collect();
+
+        if (!$concertIds->contains($booking->concert_id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal: Petugas tidak ditugaskan untuk konser ini!'
+            ], 403);
+        }
+
+        // 4. JIKA LOLOS: TANDAI TIKET SUDAH CHECK-IN SECARA EKSPLISIT
+        $booking->checked_in_at = now();
+        $booking->save(); // Menggunakan save() langsung untuk memastikan data masuk ke database
+
+        // Catat log sukses ke riwayat scan
+        $categoryName = $booking->ticketCategory?->name ?? 'Reguler';
+        \App\Models\ScanLog::create([
+            'user_id' => $petugas->id,
+            'concert_id' => $booking->concert_id,
+            'booking_id' => $booking->id,
+            'ticket_code' => $ticketCode,
+            'status' => 'Berhasil',
+            'message' => $categoryName
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Tiket atas nama ' . ($booking->user?->name ?? 'Pengunjung') . ' berhasil divalidasi!',
+            'booking' => $booking
+        ]);
     }
 }

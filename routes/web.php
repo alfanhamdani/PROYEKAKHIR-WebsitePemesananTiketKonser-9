@@ -88,3 +88,10 @@ Route::post('/concerts/{concert}/petugas', [ConcertController::class, 'storePetu
 Route::delete('/concerts/{concert}/petugas/{petugas}', [ConcertController::class, 'destroyPetugas'])
     ->name('concerts.petugas.destroy')
     ->middleware(['auth', 'role:event']);
+
+Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'petugas'])->name('dashboard');
+
+    // Rute untuk memproses data hasil scan QR Code
+    Route::post('/scan-ticket', [DashboardController::class, 'processScan'])->name('scan.ticket');
+});

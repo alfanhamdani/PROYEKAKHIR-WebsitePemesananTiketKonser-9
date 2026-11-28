@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class Booking extends Model
 {
-    // Tambahkan properti $fillable di sini agar mass assignment diizinkan
+    // Tambahkan 'checked_in_at' dan 'paid_at' ke dalam $fillable
     protected $fillable = [
         'booking_code',
         'ticket_code',
@@ -20,11 +20,14 @@ class Booking extends Model
         'payment_code',
         'status',
         'expires_at',
+        'paid_at',
+        'checked_in_at', // <-- WAJIB DITAMBAHKAN DI SINI
     ];
 
     protected $casts = [
         'expires_at' => 'datetime',
         'paid_at' => 'datetime',
+        'checked_in_at' => 'datetime', // <-- Tambahkan juga casting datetime agar mudah diolah
     ];
 
     protected static function booted(): void
