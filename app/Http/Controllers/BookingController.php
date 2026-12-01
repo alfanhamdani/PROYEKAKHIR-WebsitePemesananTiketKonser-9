@@ -66,6 +66,16 @@ class BookingController extends Controller
             $method = $validated['payment_method'];
             $paymentCode = $this->generatePaymentCode($method);
 
+            // Tentukan biaya layanan admin (Contoh: Rp 5.000 per tiket, masuk ke pendapatan Admin)
+            $adminFeePerTicket = 5000;
+            $totalAdminFee = $adminFeePerTicket * $qty;
+
+            // Harga murni tiket untuk EO
+            $ticketSubtotal = $category->price * $qty;
+
+            // Total keseluruhan yang dibayar pembeli (Tiket + Biaya Layanan Admin)
+            $grandTotal = $ticketSubtotal + $totalAdminFee;
+
             $category->decrement('available_quota', $qty);
 
             return Booking::create([
@@ -74,7 +84,8 @@ class BookingController extends Controller
                 'concert_id' => $category->concert_id,
                 'ticket_category_id' => $category->id,
                 'quantity' => $qty,
-                'total_price' => $category->price * $qty,
+                'total_price' => $grandTotal, // Total keseluruhan yang dibayar (bisa disesuaikan jika kolom total_price khusus harga tiket, tambahkan kolom admin_fee)
+                'admin_fee' => $totalAdminFee, // Catatan khusus penghasilan admin (Pastikan kolom 'admin_fee' ada di tabel bookings)
                 'payment_method' => $method,
                 'payment_code' => $paymentCode,
                 'status' => 'pending',
@@ -84,7 +95,7 @@ class BookingController extends Controller
 
         return redirect()
             ->route('bookings.show', $booking)
-            ->with('success', 'Pesanan berhasil dibuat! Silakan selesaikan pembayaran sebelum batas waktu berakhir.');
+            ->with('success', 'Pesanan berhasil dibuat! Biaya layanan telah dialokasikan ke sistem admin.');
     }
 
     public function show(Request $request, Booking $booking)

@@ -9,6 +9,17 @@
         <form action="{{ route('concerts.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
+            {{-- Input Foto / Poster Konser --}}
+            <div class="rounded-xl border border-blue-800/60 bg-navy-950/70 p-5 space-y-2">
+                <label class="block text-sm font-bold text-white mb-1">Poster / Foto Konser</label>
+                <p class="text-xs text-slate-400 mb-2">Format yang didukung: JPG, JPEG, PNG (Maks. 2MB).</p>
+                <input type="file" name="photo" accept="image/*"
+                    class="w-full text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 file:cursor-pointer cursor-pointer rounded-xl border border-blue-900/80 bg-navy-950 p-2 focus:outline-none">
+                @error('photo')
+                    <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
+                @enderror
+            </div>
+
             {{-- Form Konser yang sudah ada --}}
             @include('concerts._form')
 

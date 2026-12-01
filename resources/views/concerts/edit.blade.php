@@ -22,11 +22,36 @@
             @endif
         </div>
 
-        <form action="{{ route('concerts.update', $concert) }}" method="POST">
+        {{-- Pastikan enctype="multipart/form-data" ada agar file foto dapat terkirim --}}
+        <form action="{{ route('concerts.update', $concert) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                {{-- KONTROL UBAH FOTO / POSTER KONSER --}}
+                <div class="md:col-span-2 rounded-2xl border border-blue-800/60 bg-navy-950/80 p-5">
+                    <label class="block text-sm font-bold text-white mb-2">Poster / Foto Konser</label>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                        @if ($concert->image)
+                            <div class="shrink-0">
+                                <img src="{{ $concert->photoUrl() }}" alt="{{ $concert->title }}"
+                                    class="w-20 h-20 rounded-xl object-cover object-top border border-blue-800/70">
+                                <span class="block text-[10px] text-slate-400 mt-1 text-center">Foto Saat Ini</span>
+                            </div>
+                        @endif
+                        <div class="flex-1 w-full">
+                            <p class="text-xs text-slate-400 mb-2">
+                                {{ $isAdmin ? 'Foto konser dikelola oleh EO.' : 'Unggah foto baru jika ingin mengganti poster konser (Format: JPG, JPEG, PNG).' }}
+                            </p>
+                            <input type="file" name="photo" accept="image/*" @disabled($isAdmin)
+                                class="w-full text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 file:cursor-pointer cursor-pointer rounded-xl border border-blue-900/80 bg-navy-950 p-2 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed">
+                            @error('photo')
+                                <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-sm font-medium text-slate-200 mb-1.5">Judul Konser</label>
                     <input type="text" name="title" value="{{ old('title', $concert->title) }}" @disabled($isAdmin)
@@ -176,6 +201,9 @@
                                 <input type="email" name="new_petugas[email]" value="{{ old('new_petugas.email') }}"
                                     class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
                                     placeholder="email@petugas.com">
+                                @error('new_petugas.email')
+                                    <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
                                 <label class="block text-[11px] text-slate-300 mb-1">Password</label>
