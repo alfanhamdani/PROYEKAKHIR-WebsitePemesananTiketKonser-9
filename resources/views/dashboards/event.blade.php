@@ -12,6 +12,15 @@
         $totalTicketsAll = $concerts->flatMap(function ($concert) {
             return $concert->bookings->where('status', 'paid');
         })->sum('quantity');
+
+        $fallbackPhotos = [
+            'images/concerts/konser1.jpeg',
+            'images/concerts/konser2.jpeg',
+            'images/concerts/konser3.jpeg',
+            'images/concerts/konser4.jpeg',
+            'images/concerts/konser5.jpeg',
+            'images/concerts/konser6.jpeg',
+        ];
     @endphp
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -41,13 +50,34 @@
 
     <!-- GRID KARTU KONSER -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        @forelse ($concerts as $concert)
+        @forelse ($concerts as $index => $concert)
+            @php
+                $defaultFallback = $fallbackPhotos[$index % count($fallbackPhotos)];
+                $photoSrc = asset($defaultFallback);
+
+                if (method_exists($concert, 'photoUrl')) {
+                    $rawPhoto = (string) $concert->photoUrl();
+                    $parsedPath = parse_url($rawPhoto, PHP_URL_PATH) ?? '';
+                    $relativePublicPath = ltrim($parsedPath, '/');
+
+                    if ($relativePublicPath !== '' && file_exists(public_path($relativePublicPath))) {
+                        $photoSrc = $rawPhoto;
+                    } elseif (!empty($concert->image)) {
+                        $cleanFile = basename((string) $concert->image);
+                        $candidate = 'images/concerts/' . $cleanFile;
+                        if (file_exists(public_path($candidate))) {
+                            $photoSrc = asset($candidate);
+                        }
+                    }
+                }
+            @endphp
             <div
                 class="rounded-2xl border border-blue-800/60 bg-navy-900/90 overflow-hidden flex flex-col justify-between shadow-xl">
                 <div>
                     <!-- Bagian Gambar & Tag Artis -->
                     <div class="relative h-44 w-full overflow-hidden bg-navy-950 border-b border-blue-900/60">
-                        <img src="{{ $concert->photoUrl() }}" alt="{{ $concert->title }}"
+                        <img src="{{ $photoSrc }}" alt="{{ $concert->title }}"
+                            onerror="this.onerror=null;this.src='{{ asset($defaultFallback) }}';"
                             class="w-full h-full object-cover object-top transition duration-300 hover:scale-105">
                         <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/20 to-transparent"></div>
                         <span

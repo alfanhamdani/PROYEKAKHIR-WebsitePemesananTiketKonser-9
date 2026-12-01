@@ -117,14 +117,14 @@
                         Dashboard {{ ucfirst(auth()->user()->role) }}
                     </a>
                 @else
-                <a href="{{ route('register') }}"
-                    class="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition">
-                    Register
-                </a>
-                <a href="{{ route('login') }}"
-                    class="rounded-xl border border-blue-700/80 bg-navy-900/80 hover:bg-navy-800 px-5 py-3 text-sm font-semibold text-slate-200 transition">
-                    Login
-                </a>
+                    <a href="{{ route('register') }}"
+                        class="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition">
+                        Register
+                    </a>
+                    <a href="{{ route('login') }}"
+                        class="rounded-xl border border-blue-700/80 bg-navy-900/80 hover:bg-navy-800 px-5 py-3 text-sm font-semibold text-slate-200 transition">
+                        Login
+                    </a>
                 @endguest
             </div>
         </section>
@@ -178,18 +178,50 @@
                 </p>
             </div>
 
+            @php
+                $fallbackPhotos = [
+                    'images/concerts/konser1.jpeg',
+                    'images/concerts/konser2.jpeg',
+                    'images/concerts/konser3.jpeg',
+                    'images/concerts/konser4.jpeg',
+                    'images/concerts/konser5.jpeg',
+                    'images/concerts/konser6.jpeg',
+                ];
+            @endphp
+
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                @forelse ($concerts as $concert)
+                @forelse ($concerts as $index => $concert)
                     @php
                         $minPrice = $concert->ticketCategories->min('price');
                         $tiersByName = $concert->ticketCategories->keyBy(fn($item) => strtoupper($item->name));
+
+                        $defaultFallback = $fallbackPhotos[$index % count($fallbackPhotos)];
+                        $photoSrc = asset($defaultFallback);
+
+                        if (method_exists($concert, 'photoUrl')) {
+                            $rawPhoto = (string) $concert->photoUrl();
+                            $parsedPath = parse_url($rawPhoto, PHP_URL_PATH) ?? '';
+                            $relativePublicPath = ltrim($parsedPath, '/');
+
+                            if ($relativePublicPath !== '' && file_exists(public_path($relativePublicPath))) {
+                                $photoSrc = $rawPhoto;
+                            } elseif (!empty($concert->image)) {
+                                $cleanFile = basename((string) $concert->image);
+                                $candidate = 'images/concerts/' . $cleanFile;
+                                if (file_exists(public_path($candidate))) {
+                                    $photoSrc = asset($candidate);
+                                }
+                            }
+                        }
                     @endphp
                     <div
                         class="rounded-2xl border border-blue-800/60 bg-navy-900/90 overflow-hidden flex flex-col justify-between shadow-lg shadow-blue-950/40">
                         <div>
                             <div
                                 class="relative h-72 sm:h-80 w-full overflow-hidden bg-navy-950 border-b border-blue-900/60 flex items-center justify-center p-2">
-                                <img src="{{ $concert->photoUrl() }}" alt="Foto Konser {{ $concert->title }}"
+                                <img src="{{ $photoSrc }}"
+                                    alt="Foto Konser {{ $concert->title }}"
+                                    onerror="this.onerror=null;this.src='{{ asset($defaultFallback) }}';"
                                     class="max-h-full max-w-full w-auto h-auto object-contain rounded-xl transition duration-300 hover:scale-105">
                                 <span
                                     class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-navy-950/90 border border-blue-700/70 px-3 py-1 text-xs font-medium text-blue-300 backdrop-blur-sm">

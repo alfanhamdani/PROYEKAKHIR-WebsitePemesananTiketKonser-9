@@ -17,7 +17,7 @@ class ConcertSeeder extends Seeder
                 'venue' => 'ICE BSD, Tangerang',
                 'event_date' => '2027-02-14 19:30:00',
                 'description' => 'Malam penuh energi bersama Hindia dan .Feast dengan tata panggung dan lampu megah.',
-                'image' => 'hindia.jpeg',
+                'image' => 'konser1.jpeg',
                 'is_published' => true,
                 'categories' => [
                     ['name' => 'Reguler', 'price' => 350000, 'total_quota' => 500, 'available_quota' => 498],
@@ -31,7 +31,7 @@ class ConcertSeeder extends Seeder
                 'venue' => 'Beach City International Stadium, Jakarta',
                 'event_date' => '2027-03-20 16:00:00',
                 'description' => 'Pertunjukan hangat senja hari bersama Nadin Amizah dengan nuansa akustik dan panggung intim.',
-                'image' => 'nadin.jpeg',
+                'image' => 'konser2.jpeg',
                 'is_published' => true,
                 'categories' => [
                     ['name' => 'Reguler', 'price' => 300000, 'total_quota' => 400, 'available_quota' => 398],
@@ -45,7 +45,7 @@ class ConcertSeeder extends Seeder
                 'venue' => 'GBK Madya Stadium, Jakarta',
                 'event_date' => '2027-04-10 20:00:00',
                 'description' => 'Malam pertunjukan live Reality Club dengan aransemen penuh dan visual panggung spektakuler.',
-                'image' => 'realityclub.jpeg',
+                'image' => 'konser3.jpeg',
                 'is_published' => true,
                 'categories' => [
                     ['name' => 'Reguler', 'price' => 400000, 'total_quota' => 600, 'available_quota' => 599],
@@ -59,7 +59,7 @@ class ConcertSeeder extends Seeder
                 'venue' => 'Hall D2 JIExpo Kemayoran, Jakarta',
                 'event_date' => '2027-05-08 20:00:00',
                 'description' => 'Nikmati hits synth-pop ikonik dari LANY secara langsung dengan tata cahaya arena.',
-                'image' => 'lany.jpeg',
+                'image' => 'konser4.jpeg',
                 'is_published' => true,
                 'categories' => [
                     ['name' => 'Reguler', 'price' => 450000, 'total_quota' => 500, 'available_quota' => 500],
@@ -87,7 +87,7 @@ class ConcertSeeder extends Seeder
                 'venue' => 'Tennis Indoor Senayan, Jakarta',
                 'event_date' => '2027-07-17 19:30:00',
                 'description' => 'Pengalaman musik dream-pop dan jazz-indie yang memukau bersama Wave to Earth.',
-                'image' => 'wte.jpeg',
+                'image' => 'konser5.jpeg',
                 'is_published' => true,
                 'categories' => [
                     ['name' => 'Reguler', 'price' => 420000, 'total_quota' => 450, 'available_quota' => 450],

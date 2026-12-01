@@ -9,6 +9,15 @@
         $allBookings = $bookings ?? \App\Models\Booking::latest()->get();
 
         $totalAdminRevenue = $allBookings->where('status', '!=', 'cancelled')->sum('admin_fee');
+
+        $fallbackPhotos = [
+            'images/concerts/konser1.jpeg',
+            'images/concerts/konser2.jpeg',
+            'images/concerts/konser3.jpeg',
+            'images/concerts/konser4.jpeg',
+            'images/concerts/konser5.jpeg',
+            'images/concerts/konser6.jpeg',
+        ];
     @endphp
 
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -74,12 +83,33 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-blue-900/50 text-slate-200">
-                    @forelse ($allConcerts as $concert)
+                    @forelse ($allConcerts as $index => $concert)
+                        @php
+                            $defaultFallback = $fallbackPhotos[$index % count($fallbackPhotos)];
+                            $photoSrc = asset($defaultFallback);
+
+                            if (method_exists($concert, 'photoUrl')) {
+                                $rawPhoto = (string) $concert->photoUrl();
+                                $parsedPath = parse_url($rawPhoto, PHP_URL_PATH) ?? '';
+                                $relativePublicPath = ltrim($parsedPath, '/');
+
+                                if ($relativePublicPath !== '' && file_exists(public_path($relativePublicPath))) {
+                                    $photoSrc = $rawPhoto;
+                                } elseif (!empty($concert->image)) {
+                                    $cleanFile = basename((string) $concert->image);
+                                    $candidate = 'images/concerts/' . $cleanFile;
+                                    if (file_exists(public_path($candidate))) {
+                                        $photoSrc = asset($candidate);
+                                    }
+                                }
+                            }
+                        @endphp
                         <tr class="hover:bg-navy-950/50 transition">
                             <td class="py-3 px-3">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $concert->photoUrl() }}"
+                                    <img src="{{ $photoSrc }}"
                                          alt="{{ $concert->title }}"
+                                         onerror="this.onerror=null;this.src='{{ asset($defaultFallback) }}';"
                                          class="w-12 h-12 rounded-lg object-cover object-top border border-blue-800/70 shrink-0">
                                     <div>
                                         <div class="font-bold text-white">{{ $concert->title }}</div>

@@ -3,6 +3,17 @@
 @section('title', 'Daftar Konser')
 
 @section('content')
+    @php
+    $fallbackPhotos = [
+        'images/concerts/konser1.jpeg',
+        'images/concerts/konser2.jpeg',
+        'images/concerts/konser3.jpeg',
+        'images/concerts/konser4.jpeg',
+        'images/concerts/konser5.jpeg',
+        'images/concerts/konser6.jpeg',
+        ];
+    @endphp
+
     <section
         class="relative overflow-hidden rounded-3xl border border-blue-700/40 bg-gradient-to-r from-navy-900 via-navy-800 to-blue-950 p-6 sm:p-10 mb-8 shadow-2xl shadow-blue-950/60">
         <div class="max-w-2xl relative z-10">
@@ -64,16 +75,38 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @forelse ($concerts as $concert)
+        @forelse ($concerts as $index => $concert)
             @php
                 $minPrice = $concert->ticketCategories->min('price');
+                $defaultFallback = $fallbackPhotos[$index % count($fallbackPhotos)];
+                $photoSrc = asset($defaultFallback);
+
+                $rawImage = trim((string) ($concert->image ?? ''));
+                if ($rawImage !== '') {
+                    $cleanFile = basename($rawImage);
+                    if (file_exists(public_path('images/concerts/' . $cleanFile))) {
+                        $photoSrc = asset('images/concerts/' . $cleanFile);
+                    } elseif (file_exists(public_path(ltrim($rawImage, '/')))) {
+                        $photoSrc = asset(ltrim($rawImage, '/'));
+                    } elseif (file_exists(public_path('storage/' . ltrim($rawImage, '/')))) {
+                        $photoSrc = asset('storage/' . ltrim($rawImage, '/'));
+                    }
+                } elseif (method_exists($concert, 'photoUrl')) {
+                    $rawPhoto = (string) $concert->photoUrl();
+                    $parsedPath = parse_url($rawPhoto, PHP_URL_PATH) ?? '';
+                    $relativePublicPath = ltrim($parsedPath, '/');
+                    if ($relativePublicPath !== '' && file_exists(public_path($relativePublicPath))) {
+                        $photoSrc = $rawPhoto;
+                    }
+                }
             @endphp
             <article
                 class="group rounded-2xl border border-blue-800/50 bg-navy-900/90 hover:border-blue-500/70 transition overflow-hidden flex flex-col justify-between shadow-lg shadow-black/25">
                 <div>
                     <!-- Bagian Header & Gambar Konser -->
                     <div class="relative h-48 w-full overflow-hidden bg-navy-950 border-b border-blue-900/60">
-                        <img src="{{ $concert->photoUrl() }}" alt="{{ $concert->title }}"
+                        <img src="{{ $photoSrc }}" alt="{{ $concert->title }}"
+                            onerror="this.onerror=null;this.src='{{ asset($defaultFallback) }}';"
                             class="w-full h-full object-cover object-top transition duration-300 group-hover:scale-105">
 
                         <!-- Gradient Overlay -->

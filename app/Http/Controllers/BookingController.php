@@ -6,12 +6,12 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\TicketCategory;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Http\Response;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class BookingController extends Controller
@@ -33,6 +33,10 @@ class BookingController extends Controller
 
     public function store(StoreBookingRequest $request)
     {
+        if (strtolower((string) auth()->user()?->role) !== 'user') {
+            abort(403, 'Hanya akun pengguna (pembeli) yang dapat memesan tiket.');
+        }
+
         $validated = $request->validated();
 
         $booking = DB::transaction(function () use ($validated, $request) {
@@ -40,10 +44,6 @@ class BookingController extends Controller
                 ->where('concert_id', $validated['concert_id'])
                 ->lockForUpdate()
                 ->first();
-
-            if (strtolower((string) auth()->user()?->role) !== 'user') {
-                abort(403, 'Hanya akun pengguna (pembeli) yang dapat memesan tiket.');
-            }
 
             if (!$category) {
                 throw ValidationException::withMessages([
@@ -84,8 +84,8 @@ class BookingController extends Controller
                 'concert_id' => $category->concert_id,
                 'ticket_category_id' => $category->id,
                 'quantity' => $qty,
-                'total_price' => $grandTotal, // Total keseluruhan yang dibayar (bisa disesuaikan jika kolom total_price khusus harga tiket, tambahkan kolom admin_fee)
-                'admin_fee' => $totalAdminFee, // Catatan khusus penghasilan admin (Pastikan kolom 'admin_fee' ada di tabel bookings)
+                'total_price' => $grandTotal,
+                'admin_fee' => $totalAdminFee,
                 'payment_method' => $method,
                 'payment_code' => $paymentCode,
                 'status' => 'pending',
