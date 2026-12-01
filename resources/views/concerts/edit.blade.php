@@ -201,6 +201,9 @@
                                 <input type="email" name="new_petugas[email]" value="{{ old('new_petugas.email') }}"
                                     class="w-full rounded-xl border border-blue-800/70 bg-navy-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
                                     placeholder="email@petugas.com">
+                                @error('new_petugas.email')
+                                    <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
+                                @enderror
                             </div>
                             <div>
                                 <label class="block text-[11px] text-slate-300 mb-1">Password</label>

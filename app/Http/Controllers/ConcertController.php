@@ -43,16 +43,26 @@ class ConcertController extends Controller
     {
         $validated = $request->validated();
 
+        // Validasi tambahan khusus untuk memastikan email petugas belum terdaftar di database
+        if ($request->filled('petugas')) {
+            foreach ($request->petugas as $pData) {
+                if (!empty($pData['email'])) {
+                    $existingUser = \App\Models\User::where('email', $pData['email'])->exists();
+                    if ($existingUser) {
+                        return back()
+                            ->withInput()
+                            ->withErrors(['petugas.*.email' => 'Salah satu email petugas sudah terdaftar di dalam sistem, silakan gunakan email lain.']);
+                    }
+                }
+            }
+        }
+
         DB::transaction(function () use ($validated, $request) {
-            // 1. Tangani Upload File Foto Konser
-            // Tangani Upload Foto ke folder public/images/concerts dengan nama asli
+            // 1. Tangani Upload File Foto Konser ke folder public/images/concerts dengan nama asli
             $imageName = null;
             if ($request->hasFile('photo')) {
                 $file = $request->file('photo');
-                // Mengambil nama asli file (misal: poster.jpg)
                 $imageName = $file->getClientOriginalName();
-
-                // Pindahkan file langsung ke folder public/images/concerts
                 $file->move(public_path('images/concerts'), $imageName);
             }
 
@@ -64,7 +74,7 @@ class ConcertController extends Controller
                 'event_date' => $validated['event_date'],
                 'description' => $validated['description'] ?? null,
                 'is_published' => $validated['is_published'] ?? false,
-                'image' => $imageName ?? ($validated['image'] ?? null), // Menyimpan nama file asli ke database
+                'image' => $imageName ?? ($validated['image'] ?? null),
             ]);
             $concert->user_id = $request->user()?->id;
             $concert->save();
@@ -100,7 +110,7 @@ class ConcertController extends Controller
 
         return redirect()
             ->to('/event/dashboard')
-            ->with('success', 'Data konser, kategori tiket, dan daftar petugas lapangan berhasil ditambahkan.');
+            ->with('success', 'Data konser, kategori tiket, foto, dan daftar petugas lapangan berhasil ditambahkan.');
     }
 
     public function show(Concert $concert)
@@ -134,14 +144,13 @@ class ConcertController extends Controller
         }
 
         // 2. JIKA YANG MENGEDIT ADALAH EVENT ORGANIZER (EO)
-        // Jalankan validasi penuh dan transaksi database seperti semula (ditambah validasi foto opsional)
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'artist' => 'required|string|max:255',
             'venue' => 'required|string|max:255',
             'event_date' => 'required|date',
             'description' => 'nullable|string',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Validasi foto baru
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'is_published' => 'nullable',
             'tiers' => 'required|array',
             'tiers.*.price' => 'required|numeric|min:0',
@@ -195,12 +204,14 @@ class ConcertController extends Controller
                 }
             }
 
-            // 3. Tambahkan Petugas Baru (Jika EO mengisi form tambahan petugas saat edit)
+            // 3. Tambahkan Petugas Baru (Dengan validasi email unik di database)
             if ($request->filled('new_petugas.email') && !empty($request->new_petugas['name'])) {
                 $request->validate([
                     'new_petugas.name' => ['required', 'string', 'max:100'],
-                    'new_petugas.email' => ['required', 'email', 'max:150', 'unique:users,email'],
+                    'new_petugas.email' => ['required', 'email', 'max:150', 'unique:users,email'], // Validasi email agar tidak duplikat
                     'new_petugas.password' => ['required', 'string', 'min:8'],
+                ], [
+                    'new_petugas.email.unique' => 'Email petugas ini sudah terdaftar di dalam sistem, silakan gunakan email lain.',
                 ]);
 
                 $petugas = User::create([
