@@ -29,6 +29,23 @@ class Concert extends Model
         ];
     }
 
+    protected static function booted()
+    {
+        static::deleting(function ($concert) {
+            $petugasList = $concert->petugas;
+
+            // Putus hubungan relasi di tabel pivot concert_petugas
+            $concert->petugas()->detach();
+
+            // Hapus akun user yang bertindak sebagai petugas
+            foreach ($petugasList as $petugas) {
+                if ($petugas->role === 'petugas') {
+                    $petugas->delete();
+                }
+            }
+        });
+    }
+
     public function ticketCategories(): HasMany
     {
         return $this->hasMany(TicketCategory::class);

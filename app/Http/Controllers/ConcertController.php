@@ -44,7 +44,19 @@ class ConcertController extends Controller
         $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $request) {
-            // 1. Simpan Konser
+            // 1. Tangani Upload File Foto Konser
+            // Tangani Upload Foto ke folder public/images/concerts dengan nama asli
+            $imageName = null;
+            if ($request->hasFile('photo')) {
+                $file = $request->file('photo');
+                // Mengambil nama asli file (misal: poster.jpg)
+                $imageName = $file->getClientOriginalName();
+
+                // Pindahkan file langsung ke folder public/images/concerts
+                $file->move(public_path('images/concerts'), $imageName);
+            }
+
+            // 2. Simpan Konser
             $concert = new Concert([
                 'title' => $validated['title'],
                 'artist' => $validated['artist'],
@@ -52,11 +64,12 @@ class ConcertController extends Controller
                 'event_date' => $validated['event_date'],
                 'description' => $validated['description'] ?? null,
                 'is_published' => $validated['is_published'] ?? false,
+                'image' => $imageName ?? ($validated['image'] ?? null), // Menyimpan nama file asli ke database
             ]);
             $concert->user_id = $request->user()?->id;
             $concert->save();
 
-            // 2. Simpan Kategori Tiket
+            // 3. Simpan Kategori Tiket
             foreach (['Reguler', 'VIP', 'VVIP'] as $tierName) {
                 $tierInput = $validated['tiers'][$tierName];
                 $concert->ticketCategories()->create([
@@ -67,7 +80,7 @@ class ConcertController extends Controller
                 ]);
             }
 
-            // 3. Simpan Banyak Petugas (Looping dari form array)
+            // 4. Simpan Banyak Petugas (Looping dari form array)
             if ($request->filled('petugas')) {
                 foreach ($request->petugas as $pData) {
                     if (!empty($pData['name']) && !empty($pData['email']) && !empty($pData['password'])) {
@@ -86,7 +99,7 @@ class ConcertController extends Controller
         });
 
         return redirect()
-            ->route('concerts.index')
+            ->to('/event/dashboard')
             ->with('success', 'Data konser, kategori tiket, dan daftar petugas lapangan berhasil ditambahkan.');
     }
 
@@ -121,13 +134,14 @@ class ConcertController extends Controller
         }
 
         // 2. JIKA YANG MENGEDIT ADALAH EVENT ORGANIZER (EO)
-        // Jalankan validasi penuh dan transaksi database seperti semula
+        // Jalankan validasi penuh dan transaksi database seperti semula (ditambah validasi foto opsional)
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'artist' => 'required|string|max:255',
             'venue' => 'required|string|max:255',
             'event_date' => 'required|date',
             'description' => 'nullable|string',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Validasi foto baru
             'is_published' => 'nullable',
             'tiers' => 'required|array',
             'tiers.*.price' => 'required|numeric|min:0',
@@ -135,6 +149,14 @@ class ConcertController extends Controller
         ]);
 
         DB::transaction(function () use ($validated, $request, $concert) {
+            // Tangani Upload Foto Baru Jika Ada
+            $imageName = $concert->image; // Pertahankan foto lama secara default
+            if ($request->hasFile('photo')) {
+                $file = $request->file('photo');
+                $imageName = $file->getClientOriginalName();
+                $file->move(public_path('images/concerts'), $imageName);
+            }
+
             // 1. Perbarui Data Konser Utama
             $concert->update([
                 'title' => $validated['title'],
@@ -142,6 +164,7 @@ class ConcertController extends Controller
                 'venue' => $validated['venue'],
                 'event_date' => $validated['event_date'],
                 'description' => $validated['description'] ?? null,
+                'image' => $imageName, // Simpan nama foto (baru atau lama)
                 'is_published' => $request->has('is_published') ? 1 : 0,
             ]);
 
@@ -194,16 +217,25 @@ class ConcertController extends Controller
 
         return redirect()
             ->to('/event/dashboard')
-            ->with('success', 'Data konser, kuota tiket, dan petugas lapangan berhasil diperbarui.');
+            ->with('success', 'Data konser, kuota tiket, foto, dan petugas lapangan berhasil diperbarui.');
     }
 
     public function destroy(Concert $concert)
     {
+        $userRole = strtolower((string) auth()->user()?->role);
+
         $concert->delete();
 
+        // Tentukan URL redirect berdasarkan role yang sedang login
+        $redirectUrl = match ($userRole) {
+            'admin' => '/admin/dashboard',
+            'event' => '/event/dashboard',
+            default => route('concerts.index'),
+        };
+
         return redirect()
-            ->route('concerts.index')
-            ->with('success', 'Data konser berhasil dihapus.');
+            ->to($redirectUrl)
+            ->with('success', 'Konser beserta data terkait berhasil dihapus.');
     }
 
     // Method untuk menyimpan petugas baru melalui halaman lain (jika dibutuhkan terpisah)

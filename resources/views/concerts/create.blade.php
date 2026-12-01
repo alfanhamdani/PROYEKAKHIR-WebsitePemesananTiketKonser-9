@@ -9,6 +9,17 @@
         <form action="{{ route('concerts.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
+            {{-- Input Foto / Poster Konser --}}
+            <div class="rounded-xl border border-blue-800/60 bg-navy-950/70 p-5 space-y-2">
+                <label class="block text-sm font-bold text-white mb-1">Poster / Foto Konser</label>
+                <p class="text-xs text-slate-400 mb-2">Format yang didukung: JPG, JPEG, PNG (Maks. 2MB).</p>
+                <input type="file" name="photo" accept="image/*"
+                    class="w-full text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 file:cursor-pointer cursor-pointer rounded-xl border border-blue-900/80 bg-navy-950 p-2 focus:outline-none">
+                @error('photo')
+                    <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
+                @enderror
+            </div>
+
             {{-- Form Konser yang sudah ada --}}
             @include('concerts._form')
 
@@ -60,25 +71,25 @@
                     const row = document.createElement('div');
                     row.className = 'petugas-row grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl border border-blue-900/50 bg-navy-900/50 relative';
                     row.innerHTML = `
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nama Petugas</label>
-                        <input type="text" name="petugas[${petugasIndex}][name]"
-                            class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-                            placeholder="Nama Petugas">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Email Petugas</label>
-                        <input type="email" name="petugas[${petugasIndex}][email]"
-                            class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-                            placeholder="email@petugas.com">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Password</label>
-                        <input type="password" name="petugas[${petugasIndex}][password]"
-                            class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-                            placeholder="Min. 8 karakter">
-                    </div>
-                `;
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nama Petugas</label>
+                            <input type="text" name="petugas[${petugasIndex}][name]"
+                                class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                                placeholder="Nama Petugas">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Email Petugas</label>
+                            <input type="email" name="petugas[${petugasIndex}][email]"
+                                class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                                placeholder="email@petugas.com">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Password</label>
+                            <input type="password" name="petugas[${petugasIndex}][password]"
+                                class="w-full rounded-lg border border-blue-900/80 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                                placeholder="Min. 8 karakter">
+                        </div>
+                    `;
                     container.appendChild(row);
                     petugasIndex++;
                 });
