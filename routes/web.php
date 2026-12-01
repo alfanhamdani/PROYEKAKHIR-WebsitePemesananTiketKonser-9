@@ -49,9 +49,8 @@ Route::middleware('auth')->group(function () {
         ->name('user.dashboard');
 });
 
-// Kelola Pengguna & Biaya Layanan (Khusus Admin)
+// Kelola Pengguna (Khusus Admin)
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::patch('/admin/service-fee', [DashboardController::class, 'updateServiceFee'])->name('admin.service-fee.update');
     Route::patch('/admin/users/{user}/role', [DashboardController::class, 'updateUserRole'])->name('admin.users.role');
     Route::delete('/admin/users/{user}', [DashboardController::class, 'destroyUser'])->name('admin.users.destroy');
 });
@@ -84,7 +83,7 @@ Route::middleware('auth')->group(function () {
 // Rute untuk menyimpan petugas baru ke konser tertentu
 Route::post('/concerts/{concert}/petugas', [ConcertController::class, 'storePetugas'])
     ->name('concerts.petugas.store')
-    ->middleware(['auth', 'role:event']);
+    ->middleware(['auth', 'role:event']); // Sesuaikan middleware role Anda
 
 Route::delete('/concerts/{concert}/petugas/{petugas}', [ConcertController::class, 'destroyPetugas'])
     ->name('concerts.petugas.destroy')

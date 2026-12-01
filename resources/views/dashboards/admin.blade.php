@@ -7,9 +7,6 @@
         $allUsers = $users ?? \App\Models\User::latest()->get();
         $allConcerts = $concerts ?? \App\Models\Concert::with('ticketCategories')->latest()->get();
         $allBookings = $bookings ?? \App\Models\Booking::latest()->get();
-
-        $serviceFee = (int) ($serviceFee ?? \Illuminate\Support\Facades\Cache::get('concertify.service_fee', 5000));
-        $serviceFeeType = $serviceFeeType ?? \Illuminate\Support\Facades\Cache::get('concertify.service_fee_type', 'flat');
     @endphp
 
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -18,7 +15,7 @@
                 <i class="fa-solid fa-shield-halved"></i> Dashboard Admin
             </span>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Pusat Kendali Concertify</h1>
-            <p class="text-xs text-slate-400 mt-1">Kelola biaya layanan, data konser, kuota kategori Reguler/VIP/VVIP, serta pantau pengguna &amp; pesanan.</p>
+            <p class="text-xs text-slate-400 mt-1">Kelola data konser, kuota kategori Reguler/VIP/VVIP, serta pantau pengguna &amp; pesanan.</p>
         </div>
 
         {{-- Tombol Tambah Konser hanya muncul jika role adalah event (EO), admin tidak bisa --}}
@@ -42,7 +39,7 @@
     @endif
 
     {{-- Statistik Ringkas --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
         <div class="rounded-2xl border border-blue-800/60 bg-navy-900/90 p-5 shadow-lg">
             <div class="text-xs text-slate-400">Total Konser Terdaftar</div>
             <div class="text-2xl font-extrabold text-white mt-1">{{ $allConcerts->count() }}</div>
@@ -55,72 +52,6 @@
             <div class="text-xs text-slate-400">Total Transaksi / Booking</div>
             <div class="text-2xl font-extrabold text-emerald-300 mt-1">{{ $allBookings->count() }}</div>
         </div>
-        <div class="rounded-2xl border border-blue-800/60 bg-navy-900/90 p-5 shadow-lg">
-            <div class="text-xs text-slate-400">Biaya Layanan Aktif</div>
-            <div class="text-2xl font-extrabold text-cyan-300 mt-1">
-                @if ($serviceFeeType === 'percent')
-                    {{ $serviceFee }}%
-                @else
-                    Rp {{ number_format($serviceFee, 0, ',', '.') }}
-                @endif
-            </div>
-        </div>
-    </div>
-
-    {{-- Pengaturan Biaya Layanan --}}
-    <div id="biaya-layanan" class="rounded-2xl border border-blue-800/60 bg-navy-900/90 p-6 shadow-xl mb-8">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-                <h2 class="text-lg font-bold text-white">Pengaturan Biaya Layanan</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Atur biaya layanan transaksi pemesanan tiket (nominal Rupiah atau persentase).</p>
-            </div>
-            <span class="rounded-full border border-cyan-500/40 bg-cyan-950/50 px-3 py-1 text-xs font-semibold text-cyan-300">
-                Aktif: {{ $serviceFeeType === 'percent' ? $serviceFee . '% per transaksi' : 'Rp ' . number_format($serviceFee, 0, ',', '.') }}
-            </span>
-        </div>
-
-        <form action="{{ route('admin.service-fee.update') }}"
-              method="POST"
-              class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-            @csrf
-            @method('PATCH')
-
-            <div>
-                <label for="service_fee_type" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                    Tipe Biaya Layanan
-                </label>
-                <select id="service_fee_type"
-                        name="service_fee_type"
-                        class="w-full rounded-xl border border-blue-800/80 bg-navy-950 px-3.5 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none">
-                    <option value="flat" @selected(old('service_fee_type', $serviceFeeType) === 'flat')>Nominal Tetap (Rp)</option>
-                    <option value="percent" @selected(old('service_fee_type', $serviceFeeType) === 'percent')>Persentase (%)</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="service_fee" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                    Nilai Biaya Layanan
-                </label>
-                <input id="service_fee"
-                       type="number"
-                       name="service_fee"
-                       min="0"
-                       step="1"
-                       value="{{ old('service_fee', $serviceFee) }}"
-                       placeholder="Contoh: 5000"
-                       class="w-full rounded-xl border border-blue-800/80 bg-navy-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none">
-                @error('service_fee')
-                    <p class="mt-1 text-xs text-rose-400">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <button type="submit"
-                        class="w-full sm:w-auto rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition">
-                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Biaya Layanan
-                </button>
-            </div>
-        </form>
     </div>
 
     {{-- Daftar Konser Terbaru --}}

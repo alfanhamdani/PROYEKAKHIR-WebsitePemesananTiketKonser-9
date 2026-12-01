@@ -6,9 +6,8 @@ use App\Models\Booking;
 use App\Models\Concert;
 use App\Models\TicketCategory;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -19,35 +18,12 @@ class DashboardController extends Controller
         $totalBookings = class_exists(Booking::class) ? Booking::count() : 0;
         $recentConcerts = Concert::with('ticketCategories')->latest()->take(6)->get();
 
-        $serviceFee = (int) Cache::get('concertify.service_fee', 5000);
-        $serviceFeeType = (string) Cache::get('concertify.service_fee_type', 'flat');
-
         return view('dashboards.admin', compact(
             'totalConcerts',
             'totalUsers',
             'totalBookings',
-            'recentConcerts',
-            'serviceFee',
-            'serviceFeeType'
+            'recentConcerts'
         ));
-    }
-
-    public function updateServiceFee(Request $request)
-    {
-        $validated = $request->validate([
-            'service_fee_type' => ['required', 'in:flat,percent'],
-            'service_fee' => [
-                'required',
-                'integer',
-                'min:0',
-                $request->input('service_fee_type') === 'percent' ? 'max:100' : 'max:10000000',
-            ],
-        ]);
-
-        Cache::forever('concertify.service_fee_type', $validated['service_fee_type']);
-        Cache::forever('concertify.service_fee', (int) $validated['service_fee']);
-
-        return back()->with('success', 'Biaya layanan berhasil diperbarui!');
     }
 
     public function petugas(Request $request): View
