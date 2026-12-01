@@ -16,6 +16,7 @@ class Booking extends Model
         'ticket_category_id',
         'quantity',
         'total_price',
+        'admin_fee',
         'payment_method',
         'payment_code',
         'status',

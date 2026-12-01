@@ -194,6 +194,7 @@
                     if (!selectEl || !qtyEl || !qrContainer) return;
 
                     let qrInstance = null;
+                    const ADMIN_FEE_PER_TICKET = 5000; // Biaya layanan per tiket (masuk ke Admin)
 
                     function formatRupiah(num) {
                         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
@@ -209,10 +210,16 @@
                             qty = 4;
                             qtyEl.value = 4;
                         }
-                        const total = price * qty;
+
+                        const ticketTotal = price * qty;
+                        const adminFeeTotal = ADMIN_FEE_PER_TICKET * qty;
+                        const grandTotal = ticketTotal + adminFeeTotal;
 
                         if (summaryEl) {
-                            summaryEl.textContent = 'Total Bayar: ' + formatRupiah(total);
+                            summaryEl.innerHTML = `
+                                            <div class="text-[11px] text-slate-600">Tiket: ${formatRupiah(ticketTotal)} + Biaya Layanan: ${formatRupiah(adminFeeTotal)}</div>
+                                            <div class="text-sm font-extrabold text-slate-900 mt-0.5">Total Bayar: ${formatRupiah(grandTotal)}</div>
+                                        `;
                         }
 
                         const payload = JSON.stringify({
@@ -220,7 +227,9 @@
                             concert: @json($concert->title),
                             category: catName,
                             qty: qty,
-                            total: total
+                            ticket_total: ticketTotal,
+                            admin_fee: adminFeeTotal,
+                            total: grandTotal
                         });
 
                         qrContainer.innerHTML = '';

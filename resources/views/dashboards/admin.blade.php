@@ -7,6 +7,8 @@
         $allUsers = $users ?? \App\Models\User::latest()->get();
         $allConcerts = $concerts ?? \App\Models\Concert::with('ticketCategories')->latest()->get();
         $allBookings = $bookings ?? \App\Models\Booking::latest()->get();
+
+        $totalAdminRevenue = $allBookings->where('status', '!=', 'cancelled')->sum('admin_fee');
     @endphp
 
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -48,9 +50,10 @@
             <div class="text-xs text-slate-400">Total Akun Pengguna</div>
             <div class="text-2xl font-extrabold text-blue-300 mt-1">{{ $allUsers->count() }}</div>
         </div>
-        <div class="rounded-2xl border border-blue-800/60 bg-navy-900/90 p-5 shadow-lg">
-            <div class="text-xs text-slate-400">Total Transaksi / Booking</div>
-            <div class="text-2xl font-extrabold text-emerald-300 mt-1">{{ $allBookings->count() }}</div>
+        <div class="rounded-2xl border border-amber-500/60 bg-navy-900/90 p-5 shadow-lg">
+            <div class="text-xs text-amber-400/90 font-semibold">Pendapatan Biaya Layanan</div>
+            <div class="text-xl font-extrabold text-amber-300 mt-1">Rp {{ number_format($totalAdminRevenue, 0, ',', '.') }}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Total komisi admin dari seluruh tiket</div>
         </div>
     </div>
 

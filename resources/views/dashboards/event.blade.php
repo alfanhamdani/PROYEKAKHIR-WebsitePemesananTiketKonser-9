@@ -3,6 +3,16 @@
 @section('title', 'Dashboard Event (EO)')
 
 @section('content')
+    @php
+        // Menghitung total keseluruhan pendapatan EO dari seluruh tiket konser yang terjual (status paid)
+        $totalEoRevenue = $concerts->flatMap(function ($concert) {
+            return $concert->bookings->where('status', 'paid');
+        })->sum('total_price');
+
+        $totalTicketsAll = $concerts->flatMap(function ($concert) {
+            return $concert->bookings->where('status', 'paid');
+        })->sum('quantity');
+    @endphp
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-extrabold text-white">Dashboard Event (EO)</h1>
@@ -12,6 +22,21 @@
             class="rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition">
             + Tambah Konser
         </a>
+    </div>
+
+    {{-- KARTU RINGKASAN PENDAPATAN KESELURUHAN EO --}}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+        <div class="rounded-2xl border border-blue-800/60 bg-navy-900/90 p-5 shadow-lg">
+            <div class="text-xs text-slate-400">Total Seluruh Konser Saya</div>
+            <div class="text-2xl font-extrabold text-white mt-1">{{ $concerts->count() }} Event</div>
+        </div>
+        <div class="rounded-2xl border border-emerald-500/60 bg-navy-900/90 p-5 shadow-lg">
+            <div class="text-xs text-emerald-400/90 font-semibold">Total Pendapatan Keseluruhan</div>
+            <div class="text-xl font-extrabold text-emerald-300 mt-1">Rp {{ number_format($totalEoRevenue, 0, ',', '.') }}
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Akumulasi dari {{ number_format($totalTicketsAll, 0, ',', '.') }}
+                tiket terjual</div>
+        </div>
     </div>
 
     <!-- GRID KARTU KONSER -->
