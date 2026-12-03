@@ -1,3 +1,24 @@
+Role Admin
+a. Melakukan login untuk masuk ke dashboard admin sebagai pengelola utama sistem.
+b. Kelola Pengguna: Mengatur akun yang terdaftar di dalam sistem, termasuk pengelolaan hak akses atau peran pengguna (user, EO, petugas, dan admin).
+c. Kelola Konser (Publikasi dan Hapus): Meninjau daftar konser yang diajukan atau dibuat oleh EO, memublikasikan konser agar muncul di halaman pembeli, maupun menghapus konser yang tidak sesuai atau sudah tidak berlaku.
+d. Laporan: Memantau laporan pendapatan yang diperoleh khusus dari biaya layanan (admin_fee) pada setiap tiket yang terjual.
+
+Role EO (Event Organizer)
+a. Melakukan login untuk masuk ke dashboard EO.
+b. Kelola Event: Membuat dan mengelola informasi konser (judul, deskripsi, jadwal, lokasi, poster konser) serta mengatur kategori tiket, harga, dan kuota tiket yang tersedia sebelum dipublikasikan oleh admin.
+c. Laporan Penjualan: Memantau performa penjualan tiket khusus untuk event yang dikelolanya, mulai dari sisa kuota, jumlah pesanan masuk, hingga total pendapatan bersih dari penjualan tiket.
+
+Role User (Pembeli)
+a. Membuka halaman utama/daftar konser yang telah dipublikasikan, melakukan registrasi atau login, lalu masuk ke dashboard user.
+b. Pesan Tiket: Memilih konser dan kategori tiket, menentukan jumlah tiket serta metode pembayaran, lalu membuat pesanan (status pending dengan batas waktu bayar) dan menyelesaikan pembayaran hingga status berubah menjadi paid serta E-Ticket aktif.
+c. Riwayat Pesanan: Memantau seluruh daftar transaksi yang pernah dilakukan (pending, paid, maupun expired), melihat detail kode pembayaran atau status pesanan, serta mengunduh E-Ticket untuk pesanan yang sudah lunas.
+
+Role Petugas
+a. Melakukan login untuk masuk ke dashboard petugas saat pelaksanaan acara.
+b. Scan Tiket: Memindai atau memverifikasi kode E-Ticket milik pengunjung di pintu masuk venue untuk memastikan tiket berstatus paid dan belum pernah digunakan, lalu mencatat waktu check-in (checked_in_at).
+c. Riwayat Scan: Melihat daftar dan log tiket pengunjung yang telah berhasil dipindai atau melakukan check-in sebagai bukti kehadiran di lokasi konser.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
