@@ -40,6 +40,17 @@
                     </a>
                 @endif
 
+                <!-- Tautan Profil Pengguna dengan Ikon -->
+                <a href="{{ route('profile.edit') }}"
+                    class="inline-flex items-center gap-2 rounded-xl border border-blue-800/70 bg-navy-900/80 hover:bg-navy-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition">
+                    <div
+                        class="w-6 h-6 rounded-full bg-blue-600/30 border border-blue-500/50 flex items-center justify-center text-blue-300 text-[10px]">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <span class="max-w-[100px] sm:max-w-[140px] truncate">{{ auth()->user()->name }}</span>
+                </a>
+
+                <!-- Tombol Logout -->
                 <form action="{{ route('logout') }}" method="POST" class="inline">
                     @csrf
                     <button type="submit"

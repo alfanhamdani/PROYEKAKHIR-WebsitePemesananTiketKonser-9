@@ -6,6 +6,7 @@ use App\Http\Controllers\ConcertController;
 use App\Http\Controllers\DashboardController;
 use App\Models\Concert;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProfileController;
 
 // Halaman Awal Dasar (Pakai welcome.blade.php)
 Route::get('/', function () {
@@ -94,4 +95,10 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
 
     // Rute untuk memproses data hasil scan QR Code
     Route::post('/scan-ticket', [DashboardController::class, 'processScan'])->name('scan.ticket');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
