@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateConcertRequest;
 use App\Models\Concert;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -158,12 +159,17 @@ class ConcertController extends Controller
         ]);
 
         DB::transaction(function () use ($validated, $request, $concert) {
-            // Tangani Upload Foto Baru Jika Ada
-            $imageName = $concert->image; // Pertahankan foto lama secara default
+            // Tangani Upload Foto Baru ke Supabase Storage Jika Ada
+            $imagePath = $concert->image; // Pertahankan path/foto lama secara default
+
             if ($request->hasFile('photo')) {
-                $file = $request->file('photo');
-                $imageName = $file->getClientOriginalName();
-                $file->move(public_path('images/concerts'), $imageName);
+                // Hapus foto lama di Supabase jika ada
+                if ($concert->image) {
+                    Storage::disk('supabase')->delete($concert->image);
+                }
+
+                // Upload foto baru langsung ke Supabase Storage (disimpan di folder 'concerts')
+                $imagePath = $request->file('photo')->store('concerts', 'supabase');
             }
 
             // 1. Perbarui Data Konser Utama
@@ -173,7 +179,7 @@ class ConcertController extends Controller
                 'venue' => $validated['venue'],
                 'event_date' => $validated['event_date'],
                 'description' => $validated['description'] ?? null,
-                'image' => $imageName, // Simpan nama foto (baru atau lama)
+                'image' => $imagePath, // Simpan path dari Supabase (baru atau lama)
                 'is_published' => $request->has('is_published') ? 1 : 0,
             ]);
 
@@ -208,7 +214,7 @@ class ConcertController extends Controller
             if ($request->filled('new_petugas.email') && !empty($request->new_petugas['name'])) {
                 $request->validate([
                     'new_petugas.name' => ['required', 'string', 'max:100'],
-                    'new_petugas.email' => ['required', 'email', 'max:150', 'unique:users,email'], // Validasi email agar tidak duplikat
+                    'new_petugas.email' => ['required', 'email', 'max:150', 'unique:users,email'],
                     'new_petugas.password' => ['required', 'string', 'min:8'],
                 ], [
                     'new_petugas.email.unique' => 'Email petugas ini sudah terdaftar di dalam sistem, silakan gunakan email lain.',
