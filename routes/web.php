@@ -11,7 +11,7 @@ use App\Http\Controllers\ProfileController;
 // Halaman Awal Dasar (Pakai welcome.blade.php)
 Route::get('/', function () {
     $concerts = Concert::with('ticketCategories')
-        ->where('is_published', true)
+        ->where('is_published', 1)
         ->latest()
         ->take(6)
         ->get();
