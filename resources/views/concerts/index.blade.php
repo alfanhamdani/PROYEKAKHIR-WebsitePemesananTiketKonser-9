@@ -4,13 +4,13 @@
 
 @section('content')
     @php
-    $fallbackPhotos = [
-        'images/concerts/konser1.jpeg',
-        'images/concerts/konser2.jpeg',
-        'images/concerts/konser3.jpeg',
-        'images/concerts/konser4.jpeg',
-        'images/concerts/konser5.jpeg',
-        'images/concerts/konser6.jpeg',
+        $fallbackPhotos = [
+            'images/concerts/konser1.jpeg',
+            'images/concerts/konser2.jpeg',
+            'images/concerts/konser3.jpeg',
+            'images/concerts/konser4.jpeg',
+            'images/concerts/konser5.jpeg',
+            'images/concerts/konser6.jpeg',
         ];
     @endphp
 
@@ -77,6 +77,9 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse ($concerts as $index => $concert)
             @php
+                $eventDate = $concert->event_date ? \Carbon\Carbon::parse($concert->event_date) : null;
+                $isExpired = $eventDate ? $eventDate->isPast() : false;
+
                 $minPrice = $concert->ticketCategories->min('price');
                 $defaultFallback = $fallbackPhotos[$index % count($fallbackPhotos)];
                 $photoSrc = asset($defaultFallback);
@@ -101,29 +104,38 @@
                 }
             @endphp
             <article
-                class="group rounded-2xl border border-blue-800/50 bg-navy-900/90 hover:border-blue-500/70 transition overflow-hidden flex flex-col justify-between shadow-lg shadow-black/25">
+                class="group rounded-2xl border {{ $isExpired ? 'border-slate-700/70 opacity-85' : 'border-blue-800/50 hover:border-blue-500/70' }} bg-navy-900/90 transition overflow-hidden flex flex-col justify-between shadow-lg shadow-black/25">
                 <div>
                     <!-- Bagian Header & Gambar Konser -->
                     <div class="relative h-48 w-full overflow-hidden bg-navy-950 border-b border-blue-900/60">
                         <img src="{{ $photoSrc }}" alt="{{ $concert->title }}"
                             onerror="this.onerror=null;this.src='{{ asset($defaultFallback) }}';"
-                            class="w-full h-full object-cover object-top transition duration-300 group-hover:scale-105">
+                            class="w-full h-full object-cover object-top transition duration-300 {{ $isExpired ? 'grayscale-[40%]' : 'group-hover:scale-105' }}">
 
                         <!-- Gradient Overlay -->
                         <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/40 to-transparent"></div>
 
-                        <!-- Badge Artis & Draft -->
+                        <!-- Badge Artis, Status Waktu & Draft -->
                         <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-full bg-navy-950/85 border border-blue-700/70 px-3 py-1 text-[11px] font-semibold text-blue-300 backdrop-blur-sm">
                                 <i class="fa-solid fa-microphone-lines text-[10px]"></i> {{ $concert->artist }}
                             </span>
-                            @if (!$concert->is_published)
-                                <span
-                                    class="rounded-full bg-amber-500/20 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-medium text-amber-300 backdrop-blur-sm">
-                                    Draft
-                                </span>
-                            @endif
+
+                            <div class="flex items-center gap-1.5">
+                                @if ($isExpired)
+                                    <span
+                                        class="rounded-full bg-rose-500/20 border border-rose-400/50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300 backdrop-blur-sm">
+                                        Pemesanan Ditutup
+                                    </span>
+                                @endif
+                                @if (!$concert->is_published)
+                                    <span
+                                        class="rounded-full bg-amber-500/20 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-medium text-amber-300 backdrop-blur-sm">
+                                        Draft
+                                    </span>
+                                @endif
+                            </div>
                         </div>
 
                         <!-- Judul Konser di atas Gambar -->
@@ -139,8 +151,10 @@
                     <div class="p-5 space-y-4">
                         <div class="text-xs text-slate-300 space-y-2">
                             <div class="flex items-center gap-2.5">
-                                <i class="fa-regular fa-calendar text-blue-400 w-4 text-center"></i>
-                                <span>{{ optional($concert->event_date)->format('d M Y, H:i') ?? '-' }} WIB</span>
+                                <i class="fa-regular fa-calendar {{ $isExpired ? 'text-rose-400' : 'text-blue-400' }} w-4 text-center"></i>
+                                <span class="{{ $isExpired ? 'text-rose-300' : '' }}">
+                                    {{ $eventDate ? $eventDate->format('d M Y, H:i') . ' WIB' : '-' }}
+                                </span>
                             </div>
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-location-dot text-blue-400 w-4 text-center"></i>
@@ -156,7 +170,9 @@
                                 @foreach ($concert->ticketCategories as $tier)
                                     <div class="rounded-xl border border-blue-800/50 bg-navy-950/80 px-2 py-1.5">
                                         <div class="text-[10px] font-bold text-blue-300 truncate">{{ $tier->name }}</div>
-                                        <div class="text-xs font-semibold text-white mt-0.5">{{ $tier->available_quota }}</div>
+                                        <div class="text-xs font-semibold text-white mt-0.5">
+                                            {{ $isExpired ? 0 : $tier->available_quota }}
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
@@ -174,10 +190,19 @@
                     </div>
 
                     <div class="flex items-center gap-1.5">
-                        <a href="{{ route('concerts.show', $concert) }}"
-                            class="rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white transition shadow-sm">
-                            Detail & Pesan
-                        </a>
+                        @if ($isExpired)
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-400 cursor-not-allowed">
+                                <i class="fa-solid fa-ban text-[11px]"></i>
+                                <span>Konser Berakhir</span>
+                            </span>
+                        @else
+                            <a href="{{ route('concerts.show', $concert) }}"
+                                class="rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white transition shadow-sm">
+                                Detail & Pesan
+                            </a>
+                        @endif
+
                         @auth
                             @if (in_array(strtolower((string) auth()->user()->role), ['admin'], true))
                                 <a href="{{ route('concerts.edit', $concert) }}" title="Ubah"

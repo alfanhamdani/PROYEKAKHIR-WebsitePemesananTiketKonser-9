@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
+use App\Models\Concert;
 use App\Models\TicketCategory;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -39,9 +40,22 @@ class BookingController extends Controller
 
         $validated = $request->validated();
 
-        $booking = DB::transaction(function () use ($validated, $request) {
+        $concert = Concert::find($validated['concert_id']);
+        if (!$concert) {
+            throw ValidationException::withMessages([
+                'concert_id' => 'Konser yang dipilih tidak ditemukan.',
+            ]);
+        }
+
+        if ($concert->event_date && now()->greaterThanOrEqualTo($concert->event_date)) {
+            throw ValidationException::withMessages([
+                'concert_id' => 'Pemesanan ditutup karena konser sudah melewati batas waktu.',
+            ]);
+        }
+
+        $booking = DB::transaction(function () use ($validated, $request, $concert) {
             $category = TicketCategory::where('id', $validated['ticket_category_id'])
-                ->where('concert_id', $validated['concert_id'])
+                ->where('concert_id', $concert->id)
                 ->lockForUpdate()
                 ->first();
 
