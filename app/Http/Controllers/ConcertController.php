@@ -27,7 +27,7 @@ class ConcertController extends Controller
         }
 
         if ($request->boolean('hanya_published')) {
-            $query->where('is_published', true);
+            $query->where('is_published', 1);
         }
 
         $concerts = $query->latest('event_date')->paginate(9)->withQueryString();
