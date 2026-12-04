@@ -15,20 +15,22 @@ class ConcertController extends Controller
 {
     public function index(Request $request)
     {
-        $concerts = Concert::with('ticketCategories')
-            ->withCount('bookings')
-            ->when($request->filled('cari'), function ($query) use ($request) {
-                $cari = $request->cari;
-                $query->where(function ($q) use ($cari) {
-                    $q->where('title', 'like', "%{$cari}%")
-                        ->orWhere('artist', 'like', "%{$cari}%")
-                        ->orWhere('venue', 'like', "%{$cari}%");
-                });
-            })
-            ->when($request->boolean('hanya_published'), fn($q) => $q->published())
-            ->latest('event_date')
-            ->paginate(10)
-            ->withQueryString();
+        $query = Concert::with('ticketCategories');
+
+        if ($request->filled('cari')) {
+            $keyword = '%' . strtolower($request->cari) . '%';
+            $query->where(function ($q) use ($keyword) {
+                $q->whereRaw('LOWER(title) LIKE ?', [$keyword])
+                    ->orWhereRaw('LOWER(artist) LIKE ?', [$keyword])
+                    ->orWhereRaw('LOWER(venue) LIKE ?', [$keyword]);
+            });
+        }
+
+        if ($request->boolean('hanya_published')) {
+            $query->where('is_published', true);
+        }
+
+        $concerts = $query->latest('event_date')->paginate(9)->withQueryString();
 
         return view('concerts.index', compact('concerts'));
     }
